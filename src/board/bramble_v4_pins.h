@@ -152,4 +152,20 @@ constexpr uint8_t VALVE_PINS[NUM_VALVES] = {
 constexpr uint8_t PIN_CURTAIN_OPEN = J7::PIN_6;   // J7 pin 6 → GPIO 40
 constexpr uint8_t PIN_CURTAIN_CLOSE = J7::PIN_8;  // J7 pin 8 → GPIO 38
 
+// --- Duck door motor board (DRV8251A H-bridge, J7 ribbon) ---
+// Pin assignments follow the board schematic (schematics/bramble-duck-door).
+constexpr uint8_t PIN_DOOR_IN1 = J7::PIN_10;           // DRV8251A IN1
+constexpr uint8_t PIN_DOOR_IN2 = J7::PIN_8;            // DRV8251A IN2
+constexpr uint8_t PIN_DOOR_LIMIT_OPEN = J7::PIN_7;     // 100k pull-up on the board
+constexpr uint8_t PIN_DOOR_LIMIT_CLOSED = J7::PIN_9;   // 100k pull-up on the board
+constexpr uint8_t PIN_DOOR_CURRENT_SENSE = J7::PIN_6;  // IPROPI node (ADC)
+constexpr uint8_t PIN_DOOR_SUPPLY_SENSE = J7::PIN_4;   // 12V divider (ADC)
+
+// IPROPI scaling: V = I_motor x gain x R. DRV8251A gain; DRV8231A is 1500.
+constexpr uint32_t DOOR_CURRENT_GAIN_MICROAMPS_PER_AMP = 1575;
+constexpr uint32_t DOOR_CURRENT_SENSE_OHMS = 1000;
+// 12V sense divider: top 1M, bottom 220k
+constexpr uint32_t DOOR_SUPPLY_DIVIDER_TOP_OHMS = 1000000;
+constexpr uint32_t DOOR_SUPPLY_DIVIDER_BOTTOM_OHMS = 220000;
+
 }  // namespace Board
