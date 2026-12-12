@@ -26,7 +26,7 @@ uint16_t AddressManager::registerNode(uint64_t device_id, uint8_t node_type, uin
         return 0x0000;
     }
 
-    if (node_type < NODE_TYPE_SENSOR || node_type > NODE_TYPE_REPEATER) {
+    if (!isRegistrableNodeType(node_type)) {
         logger.error("Invalid node_type: %d", node_type);
         return 0x0000;
     }

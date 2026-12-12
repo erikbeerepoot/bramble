@@ -364,7 +364,9 @@ void HubMode::handleListNodes()
 
         // Determine node type
         const char *type = "UNKNOWN";
-        if (node->node_type == NODE_TYPE_ACTUATOR) {
+        if (node->node_type == NODE_TYPE_DOOR) {
+            type = "DUCK_DOOR";
+        } else if (node->node_type == NODE_TYPE_ACTUATOR) {
             type = "GREENHOUSE";
         } else if (node->capabilities & CAP_VALVE_CONTROL) {
             type = "IRRIGATION";

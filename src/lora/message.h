@@ -61,7 +61,8 @@ enum ActuatorType {
     ACTUATOR_VALVE = 0x01,
     ACTUATOR_PUMP = 0x02,
     ACTUATOR_FAN = 0x03,
-    ACTUATOR_CURTAIN = 0x04
+    ACTUATOR_CURTAIN = 0x04,
+    ACTUATOR_DOOR = 0x05
 };
 
 // Actuator commands
@@ -71,17 +72,36 @@ enum ActuatorCommand {
     CMD_TOGGLE = 0x02,
     CMD_SET_LEVEL = 0x03,  // For variable speed/position actuators
     CMD_STOP = 0x04,       // Immediate stop (e.g. curtain mid-travel)
-    CMD_CALIBRATE = 0x05   // Start calibration procedure
+    CMD_CALIBRATE = 0x05,  // Start calibration procedure
+    CMD_CONFIGURE = 0x06   // Set one setting: params = [setting id, value_lo, value_hi]
+};
+
+// Door settings for CMD_CONFIGURE on ACTUATOR_DOOR (persisted on the node)
+enum DoorSetting : uint8_t {
+    DOOR_SETTING_LIMIT_POLARITY = 0x01,     // 0 = normally-open, 1 = normally-closed
+    DOOR_SETTING_OPEN_DIRECTION = 0x02,     // 0 = open drives forward, 1 = reverse
+    DOOR_SETTING_TRAVEL_TIMEOUT_S = 0x03,   // seconds
+    DOOR_SETTING_STALL_CURRENT_MA = 0x04,   // milliamps
+    DOOR_SETTING_STALL_TIME_MS = 0x05,      // milliseconds
+    DOOR_SETTING_INRUSH_BLANKING_MS = 0x06  // milliseconds
 };
 
 // Node types for registration
 enum NodeType {
-    NODE_TYPE_SENSOR = 0x01,     // Sensor-only node
-    NODE_TYPE_ACTUATOR = 0x02,   // Actuator-only node
-    NODE_TYPE_HYBRID = 0x03,     // Both sensor and actuator
-    NODE_TYPE_REPEATER = 0x04,   // Range extender (future)
-    NODE_TYPE_CONTROLLER = 0x05  // Controller/hub node
+    NODE_TYPE_SENSOR = 0x01,      // Sensor-only node
+    NODE_TYPE_ACTUATOR = 0x02,    // Actuator-only node
+    NODE_TYPE_HYBRID = 0x03,      // Both sensor and actuator
+    NODE_TYPE_REPEATER = 0x04,    // Range extender (future)
+    NODE_TYPE_CONTROLLER = 0x05,  // Controller/hub node
+    NODE_TYPE_DOOR = 0x06         // Duck door motor node
 };
+
+/** @brief Node types a node may register with (controllers do not register) */
+inline bool isRegistrableNodeType(uint8_t node_type)
+{
+    return (node_type >= NODE_TYPE_SENSOR && node_type <= NODE_TYPE_REPEATER) ||
+           node_type == NODE_TYPE_DOOR;
+}
 
 // Node capability flags
 // Sensor capabilities (bits 0-3)
@@ -191,6 +211,30 @@ enum EventCode {
     EVENT_CURTAIN_STOPPED = 0x0102,
     EVENT_MOTOR_ERROR = 0x0103,
     EVENT_CALIBRATION_COMPLETE = 0x0104,
+    // 0x0200-0x02FF: Door events. Data is DoorEventData.
+    EVENT_DOOR_OPENING = 0x0200,
+    EVENT_DOOR_CLOSING = 0x0201,
+    EVENT_DOOR_OPENED = 0x0202,
+    EVENT_DOOR_CLOSED = 0x0203,
+    EVENT_DOOR_STOPPED = 0x0204,
+    EVENT_DOOR_FAULT = 0x0205,
+    EVENT_DOOR_STATUS = 0x0206,  // Sent at boot, after config changes and when moved by hand
+};
+
+/**
+ * @brief Data carried by every door event
+ *
+ * state and fault_reason are DoorController::State / FaultReason values.
+ * travel_ms and peak_current_milliamps describe the last move.
+ */
+struct __attribute__((packed)) DoorEventData {
+    uint8_t state;
+    uint8_t fault_reason;
+    uint32_t travel_ms;
+    uint16_t peak_current_milliamps;
+    uint16_t supply_millivolts;
+    uint8_t limit_polarity;  // DOOR_SETTING_LIMIT_POLARITY value
+    uint8_t open_direction;  // DOOR_SETTING_OPEN_DIRECTION value
 };
 
 /**
