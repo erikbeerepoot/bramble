@@ -23,6 +23,8 @@ import {
   Loader2,
   XCircle,
   Settings2,
+  DoorOpen,
+  DoorClosed,
 } from 'lucide-react';
 import { format, isToday, isYesterday } from 'date-fns';
 import { useState } from 'react';
@@ -46,6 +48,8 @@ export interface PendingEvent {
   expectedEventCode: number;
   createdAt: number;
   status: 'pending' | 'confirmed';
+  // Row label override — the door shares the curtain's actions but not its words.
+  label?: string;
 }
 
 const PENDING_EVENT_LABELS: Record<CurtainAction, string> = {
@@ -218,6 +222,42 @@ const EVENT_VISUALS: Record<number, EventVisual> = {
     color: 'text-emerald-600',
     bgColor: 'bg-emerald-50',
   },
+  // Duck door
+  [EventCode.EVENT_DOOR_OPENING]: {
+    icon: ArrowUpFromLine,
+    color: 'text-emerald-600',
+    bgColor: 'bg-emerald-50',
+  },
+  [EventCode.EVENT_DOOR_OPENED]: {
+    icon: DoorOpen,
+    color: 'text-emerald-600',
+    bgColor: 'bg-emerald-50',
+  },
+  [EventCode.EVENT_DOOR_CLOSING]: {
+    icon: ArrowDownFromLine,
+    color: 'text-gray-600',
+    bgColor: 'bg-gray-50',
+  },
+  [EventCode.EVENT_DOOR_CLOSED]: {
+    icon: DoorClosed,
+    color: 'text-gray-600',
+    bgColor: 'bg-gray-50',
+  },
+  [EventCode.EVENT_DOOR_STOPPED]: {
+    icon: Square,
+    color: 'text-amber-600',
+    bgColor: 'bg-amber-50',
+  },
+  [EventCode.EVENT_DOOR_FAULT]: {
+    icon: AlertTriangle,
+    color: 'text-red-600',
+    bgColor: 'bg-red-50',
+  },
+  [EventCode.EVENT_DOOR_STATUS]: {
+    icon: DoorClosed,
+    color: 'text-gray-600',
+    bgColor: 'bg-gray-50',
+  },
 };
 
 // timestamp is unix milliseconds.
@@ -293,10 +333,24 @@ const COMMAND_VISUALS: Record<NodeCommandType, EventVisual> = {
   valve_open: EVENT_VISUALS[EventType.VALVE_OPEN] ?? DEFAULT_VISUAL,
   valve_close: EVENT_VISUALS[EventType.VALVE_CLOSE] ?? DEFAULT_VISUAL,
   curtain: { icon: ArrowUpFromLine, color: 'text-gray-600', bgColor: 'bg-gray-50' },
+  door: { icon: DoorClosed, color: 'text-gray-600', bgColor: 'bg-gray-50' },
   wake_interval: { icon: Clock, color: 'text-gray-600', bgColor: 'bg-gray-50' },
   schedule_set: EVENT_VISUALS[EventType.SCHEDULE_APPLIED] ?? DEFAULT_VISUAL,
   schedule_remove: EVENT_VISUALS[EventType.SCHEDULE_REMOVED] ?? DEFAULT_VISUAL,
 };
+
+function doorVisualForAction(action: string | undefined): EventVisual {
+  switch (action) {
+    case 'open':
+      return EVENT_VISUALS[EventCode.EVENT_DOOR_OPENING] ?? DEFAULT_VISUAL;
+    case 'close':
+      return EVENT_VISUALS[EventCode.EVENT_DOOR_CLOSING] ?? DEFAULT_VISUAL;
+    case 'stop':
+      return EVENT_VISUALS[EventCode.EVENT_DOOR_STOPPED] ?? DEFAULT_VISUAL;
+    default:
+      return COMMAND_VISUALS.door;
+  }
+}
 
 function curtainVisualForAction(action: string | undefined): EventVisual {
   switch (action) {
@@ -342,6 +396,16 @@ function commandLabel(command: NodeCommand, valveNames?: Record<string, string>)
                 : `Curtain ${action}`;
       return label;
     }
+    case 'door': {
+      const action = typeof params.action === 'string' ? params.action : '';
+      return action === 'open'
+        ? 'Door Open'
+        : action === 'close'
+          ? 'Door Close'
+          : action === 'stop'
+            ? 'Door Stop'
+            : `Door ${action}`;
+    }
     case 'wake_interval': {
       const interval = typeof params.interval_seconds === 'number' ? params.interval_seconds : null;
       return interval !== null ? `Wake Interval · ${interval}s` : 'Wake Interval';
@@ -366,6 +430,9 @@ function commandLabel(command: NodeCommand, valveNames?: Record<string, string>)
 function commandVisual(command: NodeCommand): EventVisual {
   if (command.command_type === 'curtain') {
     return curtainVisualForAction(command.params.action as string | undefined);
+  }
+  if (command.command_type === 'door') {
+    return doorVisualForAction(command.params.action as string | undefined);
   }
   return COMMAND_VISUALS[command.command_type];
 }
@@ -664,7 +731,7 @@ export function RecentEvents({
                         <div className="flex-1 min-w-0">
                           <div className="flex items-start justify-between gap-2 mb-px">
                             <span className="text-sm font-medium text-gray-900">
-                              {PENDING_EVENT_LABELS[pendingEvent.action]}
+                              {pendingEvent.label ?? PENDING_EVENT_LABELS[pendingEvent.action]}
                             </span>
                             <span className="text-xs text-gray-400">
                               {pendingEvent.status === 'pending' ? 'Pending...' : 'Confirmed'}

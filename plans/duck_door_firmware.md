@@ -30,7 +30,7 @@ via `J7::PIN_n` like the curtain pins.
 - [x] `DUCK_DOOR` variant (`DuckDoorMode`), always awake, 15s heartbeat, settings in flash
 - [x] Hub: registers door nodes, LIST_NODES type `DUCK_DOOR`
 - [x] API: `POST /door`, `POST /door/config`, `GET /door`, command reconciliation
-- [ ] Dashboard: `NodeType.DUCK_DOOR`, `DoorControl` card (state, fault, open/close/stop, settings)
+- [x] Dashboard: `NodeType.DUCK_DOOR`, `DoorControl` card (state, fault, open/close/stop, settings)
 - [ ] Bench test: flash hub + `bramble_duck_door_v4_sx1262`, set limit polarity / open direction from the API
 
 

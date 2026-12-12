@@ -14,6 +14,9 @@ import type {
   NodeEventsResponse,
   NodeCommandsResponse,
   NodeCommandStatus,
+  DoorAction,
+  DoorSettings,
+  DoorStatus,
   IrrigationSchedulesResponse,
   RachioMapping,
   RachioMappingsResponse,
@@ -452,6 +455,33 @@ export async function controlCurtain(
     method: 'POST',
     body: JSON.stringify({ action }),
   });
+}
+
+// Duck door — addressed by LoRa address, like the curtain endpoints
+
+export async function controlDoor(
+  address: number,
+  action: DoorAction
+): Promise<{ status: string; task_id: string; action: string; message: string }> {
+  return fetchApi(`/api/nodes/${address}/door`, {
+    method: 'POST',
+    body: JSON.stringify({ action }),
+  });
+}
+
+export async function configureDoor(
+  address: number,
+  settings: DoorSettings
+): Promise<{ status: string; task_ids: string[]; settings: DoorSettings }> {
+  return fetchApi(`/api/nodes/${address}/door/config`, {
+    method: 'POST',
+    body: JSON.stringify(settings),
+  });
+}
+
+// Throws if the node has not reported a door event yet (the API answers 404).
+export async function getDoorStatus(address: number): Promise<DoorStatus> {
+  return fetchApi<DoorStatus>(`/api/nodes/${address}/door`);
 }
 
 // Rachio zone → Bramble valve mappings
