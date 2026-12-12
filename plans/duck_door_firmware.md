@@ -23,7 +23,16 @@ the door is closed-loop (limits + stall), so sharing code would complicate both.
 Add these as `PIN_DOOR_*` constants in `src/board/bramble_v4_pins.h`, defined
 via `J7::PIN_n` like the curtain pins.
 
-## Increments
+## Status (branch `feature/duck-door-node`)
+
+- [x] DoorController + tests (run on host: see `src/tests/door_controller_tests.cpp`)
+- [x] Protocol: `NODE_TYPE_DOOR`, `ACTUATOR_DOOR`, `CMD_CONFIGURE` + `DoorSetting`, `EVENT_DOOR_*` + `DoorEventData`
+- [x] `DUCK_DOOR` variant (`DuckDoorMode`), always awake, 15s heartbeat, settings in flash
+- [x] Hub: registers door nodes, LIST_NODES type `DUCK_DOOR`
+- [x] API: `POST /door`, `POST /door/config`, `GET /door`, command reconciliation
+- [ ] Dashboard: `NodeType.DUCK_DOOR`, `DoorControl` card (state, fault, open/close/stop, settings)
+- [ ] Bench test: flash hub + `bramble_duck_door_v4_sx1262`, set limit polarity / open direction from the API
+
 
 ### 0. Bench bring-up (done)
 - `AnalogInput`, `DcMotorDriver`, `LimitSwitch` HAL + `door_test.cpp`
