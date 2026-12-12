@@ -157,7 +157,7 @@ else()
     set(HARDWARE_VARIANT "IRRIGATION" CACHE STRING "Hardware variant type")
     set_property(CACHE HARDWARE_VARIANT PROPERTY STRINGS
         ALL GENERIC HUB CONTROLLER IRRIGATION IRRIGATION_AC SENSOR GREENHOUSE
-        VALVETEST VALVETEST_AC)
+        VALVETEST VALVETEST_AC DOORTEST)
 
     # Radio chip selection (determines which driver is compiled)
     set(RADIO_CHIP "SX1262" CACHE STRING "Radio chip: SX1276 or SX1262")
@@ -296,6 +296,22 @@ else()
         )
         list(APPEND BUILD_TARGETS bramble_valvetest_ac${BOARD_SUFFIX}${RADIO_SUFFIX})
         message(STATUS "Building VALVETEST_AC variant")
+    endif()
+
+    # Duck door motor board bench bring-up (no LoRa/PMU)
+    if(HARDWARE_VARIANT STREQUAL "DOORTEST")
+        add_executable(bramble_doortest${BOARD_SUFFIX}${RADIO_SUFFIX}
+            door_test.cpp
+            src/hal/analog_input.cpp
+            src/hal/dc_motor_driver.cpp
+            src/hal/limit_switch.cpp
+            ${COMMON_SOURCES}
+        )
+        target_compile_definitions(bramble_doortest${BOARD_SUFFIX}${RADIO_SUFFIX} PRIVATE
+            DEFAULT_IS_HUB=0
+        )
+        list(APPEND BUILD_TARGETS bramble_doortest${BOARD_SUFFIX}${RADIO_SUFFIX})
+        message(STATUS "Building DOORTEST variant")
     endif()
 
     if(HARDWARE_VARIANT STREQUAL "ALL" OR HARDWARE_VARIANT STREQUAL "CONTROLLER")
@@ -456,6 +472,7 @@ if(NOT BUILD_TESTS)
         )
 
         target_link_libraries(${TARGET_NAME}
+            hardware_adc
             hardware_spi
             hardware_i2c
             hardware_timer

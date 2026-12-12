@@ -15,8 +15,8 @@ the door is closed-loop (limits + stall), so sharing code would complicate both.
 |---|---|---|
 | IN1 | PIN_10 | motor drive A (PWM-capable) |
 | IN2 | PIN_8 | motor drive B (PWM-capable) |
-| LIMIT_OPEN | PIN_9 | input, board pull-up |
-| LIMIT_CLOSED | PIN_7 | input, board pull-up |
+| LIMIT_OPEN | PIN_7 | input, board pull-up |
+| LIMIT_CLOSED | PIN_9 | input, board pull-up |
 | I_SENSE | PIN_6 | ADC, 1.575 V/A (1k IPROPI) |
 | VM_SENSE | PIN_4 | ADC, 12V divider (ratio from schematic R5/R6) |
 
@@ -25,16 +25,14 @@ via `J7::PIN_n` like the curtain pins.
 
 ## Increments
 
+### 0. Bench bring-up (done)
+- `AnalogInput`, `DcMotorDriver`, `LimitSwitch` HAL + `door_test.cpp`
+  (`-DHARDWARE_VARIANT=DOORTEST`): serial console to drive, brake and coast,
+  showing limits, current and 12V. Use it to settle limit polarity and the motor's
+  real running and stall current.
+
 ### 1. HAL + door controller (no radio)
-- `src/hal/analog_input.{h,cpp}`: thin ADC wrapper (`initialize(gpio)`,
-  `readMillivolts()`, averaged read). This is the first ADC user, so keep it generic.
-- `src/hal/dc_motor_driver.{h,cpp}`: 2-pin IN/IN driver with `forward()`, `reverse()`,
-  `brake()` (both high) and `coast()` (both low, which puts the driver to sleep).
-  `readCurrentMilliamps()` uses AnalogInput and the IPROPI gain. Full-on only for now.
-  PWM soft-start comes later if needed.
-- `src/hal/limit_switch.{h,cpp}`: debounced input with configurable polarity
-  (NO or NC; NC is recommended because a broken wire then reads as "at limit"
-  and stops the motor).
+- HAL from increment 0. PWM soft-start later if needed.
 - `src/util/door_controller.{h,cpp}`: non-blocking, with `update()` called from the loop.
   - States: `UNKNOWN, OPEN, CLOSED, OPENING, CLOSING, STOPPED, FAULT`
   - At boot, the state comes from the limit switches. Both limits active → FAULT.
