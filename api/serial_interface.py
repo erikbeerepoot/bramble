@@ -513,6 +513,7 @@ class SerialInterface:
             # pending curtain command; the directional/calibration events
             # confirm the one whose action matches.
             self._reconcile_curtain_event(device_id, event_code, timestamp)
+            self._reconcile_door_event(device_id, event_code, timestamp)
 
         except (ValueError, IndexError) as e:
             logger.error(f"Failed to parse EVENT: {e}")
@@ -668,6 +669,35 @@ class SerialInterface:
             logger.info(
                 f"Command confirmed: id={cmd['id']}, type={cmd_type}, "
                 f"index={index}, device_id={device_id}"
+            )
+
+    def _reconcile_door_event(self, device_id: int, event_code: int, unix_ts: int):
+        """Confirm the pending door command an event answers, or fail it on a fault."""
+        from door import DOOR_ACTION_FOR_EVENT
+
+        if event_code == int(EventCode.EVENT_DOOR_FAULT):
+            cmd = self.database.find_pending_command(device_id, 'door')
+            if cmd:
+                self.database.update_command_status(
+                    cmd['id'], 'failed', unix_ts, event_code=event_code,
+                )
+                logger.info(f"Door command failed (fault): id={cmd['id']}, device_id={device_id}")
+            return
+
+        action = DOOR_ACTION_FOR_EVENT.get(event_code)
+        if not action:
+            return
+
+        cmd = self.database.find_pending_command(
+            device_id, 'door', param_filter={'action': action}
+        )
+        if cmd:
+            self.database.update_command_status(
+                cmd['id'], 'confirmed', unix_ts, event_code=event_code,
+            )
+            logger.info(
+                f"Door command confirmed: id={cmd['id']}, action={action}, "
+                f"device_id={device_id}"
             )
 
     def _reconcile_curtain_event(self, device_id: int, event_code: int,

@@ -1824,6 +1824,157 @@ def control_curtain(address: int):
         return jsonify({'error': str(e)}), 500
 
 
+def _device_id_for_address(db, address: int) -> Optional[int]:
+    """Look up a node's device_id from its LoRa address, or None."""
+    with db._get_connection() as conn:
+        row = conn.execute(
+            "SELECT device_id FROM nodes WHERE address = ?", (address,)
+        ).fetchone()
+    return int(row[0]) if row else None
+
+
+@app.route('/api/nodes/<int:address>/door', methods=['POST'])
+@require_token
+def control_door(address: int):
+    """Open, close or stop a duck door node.
+
+    Body JSON:
+        action: "open" | "close" | "stop"
+
+    Returns:
+        JSON response with task_id for tracking (202 Accepted)
+    """
+    from door import ACTUATOR_DOOR, DOOR_ACTIONS
+
+    data = request.get_json(silent=True)
+    if not data or data.get('action') not in DOOR_ACTIONS:
+        return jsonify({'error': f'action must be one of {list(DOOR_ACTIONS)}'}), 400
+    action = data['action']
+
+    try:
+        from command_queue import queue_send_actuator, COMMAND_TTL_DEFAULTS
+
+        db = get_database()
+        command_id = None
+        try:
+            device_id = _device_id_for_address(db, address)
+            if device_id is not None:
+                command_id = db.insert_command(
+                    device_id=device_id,
+                    command_type='door',
+                    params={'action': action},
+                    ttl_seconds=COMMAND_TTL_DEFAULTS['door'],
+                )
+            else:
+                logger.warning(f"Door command: no device_id for address {address}")
+        except Exception as e:
+            logger.warning(f"Door command audit-log insert failed: {e}")
+
+        result = queue_send_actuator(
+            node_address=address,
+            actuator_type=ACTUATOR_DOOR,
+            command=DOOR_ACTIONS[action],
+        )
+        if command_id is not None:
+            db.set_command_huey_task(command_id, result.id)
+
+        return jsonify({
+            'status': 'queued',
+            'task_id': result.id,
+            'command_id': command_id,
+            'node_address': address,
+            'action': action,
+            'message': f'Door {action} command queued for delivery'
+        }), 202
+
+    except Exception as e:
+        logger.error(f"Error queueing door command for node {address}: {e}")
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/nodes/<int:address>/door/config', methods=['POST'])
+@require_token
+def configure_door(address: int):
+    """Change duck door settings (persisted on the node).
+
+    Body JSON: any subset of
+        limit_polarity: "normally_open" | "normally_closed"
+        open_direction: "forward" | "reverse"
+        travel_timeout_s, stall_current_ma, stall_time_ms, inrush_blanking_ms: int
+
+    Returns:
+        202 with one hub task id per setting
+    """
+    from door import ACTUATOR_DOOR, CMD_CONFIGURE, encode_door_settings
+
+    data = request.get_json(silent=True)
+    if not data:
+        return jsonify({'error': 'No settings given'}), 400
+    try:
+        pairs = encode_door_settings(data)
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+
+    try:
+        from command_queue import queue_send_actuator
+
+        task_ids = []
+        for setting_id, value in pairs:
+            # The setting value rides in the hub's 16-bit "duration" field
+            result = queue_send_actuator(
+                node_address=address,
+                actuator_type=ACTUATOR_DOOR,
+                command=CMD_CONFIGURE,
+                param=setting_id,
+                duration_seconds=value,
+            )
+            task_ids.append(result.id)
+
+        return jsonify({
+            'status': 'queued',
+            'task_ids': task_ids,
+            'node_address': address,
+            'settings': data,
+        }), 202
+
+    except Exception as e:
+        logger.error(f"Error queueing door config for node {address}: {e}")
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/nodes/<int:address>/door', methods=['GET'])
+def get_door_status(address: int):
+    """Latest reported door state, decoded from the most recent door event.
+
+    Returns:
+        JSON {state, fault_reason, travel_ms, peak_current_ma, supply_mv,
+        limit_polarity, open_direction, event_code, timestamp}, or 404 if the
+        node has not reported yet
+    """
+    from door import DOOR_EVENT_CODES, decode_door_event
+
+    try:
+        db = get_database()
+        device_id = _device_id_for_address(db, address)
+        if device_id is None:
+            return jsonify({'error': f'Unknown node address {address}'}), 404
+
+        events = db.query_events(
+            device_id=device_id, limit=1, include_codes=sorted(DOOR_EVENT_CODES)
+        )
+        status = decode_door_event(events[0]['data_hex']) if events else None
+        if status is None:
+            return jsonify({'error': 'No door status reported yet'}), 404
+
+        status['event_code'] = events[0]['event_code']
+        status['timestamp'] = events[0]['timestamp']
+        return jsonify(status)
+
+    except Exception as e:
+        logger.error(f"Error reading door status for node {address}: {e}")
+        return jsonify({'error': str(e)}), 500
+
+
 @app.route('/api/nodes/<int:device_id>/events', methods=['GET'])
 def get_node_events(device_id: int):
     """Query events for a node.

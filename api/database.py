@@ -1950,7 +1950,8 @@ class SensorDatabase:
 
     def query_events(self, device_id: int, start_time: int = None,
                      end_time: int = None, limit: int = 100,
-                     exclude_codes: list[int] = None) -> list[dict]:
+                     exclude_codes: list[int] = None,
+                     include_codes: list[int] = None) -> list[dict]:
         """Query events for a device.
 
         Args:
@@ -1960,6 +1961,7 @@ class SensorDatabase:
             limit: Maximum results (default 100)
             exclude_codes: Event codes to omit (e.g. the WAKE/SLEEP duty-cycle
                 heartbeats that would otherwise crowd out meaningful activity)
+            include_codes: Only return these event codes (optional)
 
         Returns:
             List of event dicts
@@ -1979,6 +1981,10 @@ class SensorDatabase:
                     placeholders = ",".join("?" for _ in exclude_codes)
                     conditions.append(f"event_code NOT IN ({placeholders})")
                     params.extend(exclude_codes)
+                if include_codes:
+                    placeholders = ",".join("?" for _ in include_codes)
+                    conditions.append(f"event_code IN ({placeholders})")
+                    params.extend(include_codes)
 
                 where_clause = " AND ".join(conditions)
                 params.append(min(limit, 1000))
@@ -2015,7 +2021,7 @@ class SensorDatabase:
 
         Args:
             device_id: Device identifier
-            command_type: 'valve_open' | 'valve_close' | 'curtain' | 'wake_interval'
+            command_type: 'valve_open' | 'valve_close' | 'curtain' | 'door' | 'wake_interval'
             params: Command-specific parameters, JSON-serialisable
             ttl_seconds: How long to wait for confirmation before marking expired
             huey_task_id: Huey task id once enqueued (may be set later)
