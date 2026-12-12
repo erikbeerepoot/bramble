@@ -115,6 +115,8 @@ if(BUILD_TESTS)
         src/tests/test_main.cpp
         src/tests/test_framework.cpp
         src/tests/reliability_tests.cpp
+        src/tests/door_controller_tests.cpp
+        src/util/door_controller.cpp
         src/tests/mock_sx1276.cpp
         src/lora/message.cpp
         src/lora/reliable_messenger.cpp
