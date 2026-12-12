@@ -159,7 +159,7 @@ else()
     set(HARDWARE_VARIANT "IRRIGATION" CACHE STRING "Hardware variant type")
     set_property(CACHE HARDWARE_VARIANT PROPERTY STRINGS
         ALL GENERIC HUB CONTROLLER IRRIGATION IRRIGATION_AC SENSOR GREENHOUSE
-        VALVETEST VALVETEST_AC DOORTEST)
+        VALVETEST VALVETEST_AC DOORTEST DUCK_DOOR)
 
     # Radio chip selection (determines which driver is compiled)
     set(RADIO_CHIP "SX1262" CACHE STRING "Radio chip: SX1276 or SX1262")
@@ -376,6 +376,24 @@ else()
         )
         list(APPEND BUILD_TARGETS bramble_greenhouse${BOARD_SUFFIX}${RADIO_SUFFIX})
         message(STATUS "Building GREENHOUSE variant")
+    endif()
+
+    if(HARDWARE_VARIANT STREQUAL "ALL" OR HARDWARE_VARIANT STREQUAL "DUCK_DOOR")
+        add_executable(bramble_duck_door${BOARD_SUFFIX}${RADIO_SUFFIX}
+            main.cpp
+            src/modes/duck_door_mode.cpp
+            src/util/door_controller.cpp
+            src/hal/analog_input.cpp
+            src/hal/dc_motor_driver.cpp
+            src/hal/limit_switch.cpp
+            ${COMMON_SOURCES}
+        )
+        target_compile_definitions(bramble_duck_door${BOARD_SUFFIX}${RADIO_SUFFIX} PRIVATE
+            HARDWARE_DUCK_DOOR=1
+            DEFAULT_IS_HUB=0
+        )
+        list(APPEND BUILD_TARGETS bramble_duck_door${BOARD_SUFFIX}${RADIO_SUFFIX})
+        message(STATUS "Building DUCK_DOOR variant")
     endif()
 
     if(HARDWARE_VARIANT STREQUAL "ALL" OR HARDWARE_VARIANT STREQUAL "GENERIC")
