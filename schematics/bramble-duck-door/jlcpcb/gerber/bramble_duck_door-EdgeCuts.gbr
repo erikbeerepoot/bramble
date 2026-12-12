@@ -1,0 +1,23 @@
+%TF.GenerationSoftware,KiCad,Pcbnew,9.0.6*%
+%TF.CreationDate,2026-11-26T05:56:31-07:00*%
+%TF.ProjectId,bramble_duck_door,6272616d-626c-4655-9f64-75636b5f646f,rev?*%
+%TF.SameCoordinates,Original*%
+%TF.FileFunction,Profile,NP*%
+%FSLAX46Y46*%
+G04 Gerber Fmt 4.6, Leading zero omitted, Abs format (unit mm)*
+G04 Created by KiCad (PCBNEW 9.0.6) date 2026-11-26 05:56:31*
+%MOMM*%
+%LPD*%
+G01*
+G04 APERTURE LIST*
+%TA.AperFunction,Profile*%
+%ADD10C,0.100000*%
+%TD*%
+G04 APERTURE END LIST*
+D10*
+X100000000Y-100000000D02*
+X172150000Y-100000000D01*
+X172150000Y-135329999D01*
+X100000000Y-135329999D01*
+X100000000Y-100000000D01*
+M02*
