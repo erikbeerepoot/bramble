@@ -115,7 +115,7 @@ size_t MessageHandler::createRegistrationMessage(uint16_t src_addr, uint16_t dst
     }
 
     // Validate node type
-    if (node_type < NODE_TYPE_SENSOR || node_type > NODE_TYPE_REPEATER) {
+    if (!isRegistrableNodeType(node_type)) {
         return 0;
     }
 

@@ -30,6 +30,13 @@ export const EventCode = {
   EVENT_CURTAIN_STOPPED: 0x0102,
   EVENT_MOTOR_ERROR: 0x0103,
   EVENT_CALIBRATION_COMPLETE: 0x0104,
+  EVENT_DOOR_OPENING: 0x0200,
+  EVENT_DOOR_CLOSING: 0x0201,
+  EVENT_DOOR_OPENED: 0x0202,
+  EVENT_DOOR_CLOSED: 0x0203,
+  EVENT_DOOR_STOPPED: 0x0204,
+  EVENT_DOOR_FAULT: 0x0205,
+  EVENT_DOOR_STATUS: 0x0206,
 } as const;
 
 export const EVENT_CODE_NAMES: Record<number, string> = {
@@ -59,4 +66,11 @@ export const EVENT_CODE_NAMES: Record<number, string> = {
   0x0102: 'Curtain Stopped',
   0x0103: 'Motor Error',
   0x0104: 'Calibration Complete',
+  0x0200: 'Door Opening',
+  0x0201: 'Door Closing',
+  0x0202: 'Door Opened',
+  0x0203: 'Door Closed',
+  0x0204: 'Door Stopped',
+  0x0205: 'Door Fault',
+  0x0206: 'Door Status',
 };
