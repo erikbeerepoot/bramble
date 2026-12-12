@@ -73,7 +73,7 @@ enum ActuatorCommand {
     CMD_SET_LEVEL = 0x03,  // For variable speed/position actuators
     CMD_STOP = 0x04,       // Immediate stop (e.g. curtain mid-travel)
     CMD_CALIBRATE = 0x05,  // Start calibration procedure
-    CMD_CONFIGURE = 0x06   // Set one setting: params = [setting id, value_lo, value_hi]
+    CMD_CONFIGURE = 0x06   // params = [setting id, value_lo, value_hi]; no value bytes = 0
 };
 
 // Door settings for CMD_CONFIGURE on ACTUATOR_DOOR (persisted on the node)
