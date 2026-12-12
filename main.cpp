@@ -61,6 +61,8 @@
 #include "modes/sensor_mode.h"
 #elif HARDWARE_GREENHOUSE
 #include "modes/greenhouse_mode.h"
+#elif HARDWARE_DUCK_DOOR
+#include "modes/duck_door_mode.h"
 #else
 #include "modes/application_mode.h"
 #endif
@@ -136,6 +138,8 @@ inline VariantInfo getVariantInfo()
 #elif HARDWARE_GREENHOUSE
     return {NODE_TYPE_ACTUATOR, CAP_VALVE_CONTROL | CAP_TEMPERATURE | CAP_HUMIDITY,
             "Greenhouse Node"};
+#elif HARDWARE_DUCK_DOOR
+    return {NODE_TYPE_DOOR, 0, "Duck Door Node"};
 #else
     return {NODE_TYPE_SENSOR, 0, "Generic Node"};
 #endif
@@ -209,6 +213,8 @@ int main()
     log.info("Hardware variant: SENSOR");
 #elif HARDWARE_GREENHOUSE
     log.info("Hardware variant: GREENHOUSE");
+#elif HARDWARE_DUCK_DOOR
+    log.info("Hardware variant: DUCK_DOOR");
 #else
     log.info("Hardware variant: GENERIC");
 #endif
@@ -393,6 +399,11 @@ int main()
 #elif HARDWARE_GREENHOUSE
         log.info("Starting GREENHOUSE mode");
         GreenhouseMode mode(messenger, lora, led, nullptr, nullptr, &network_stats);
+        mode.setReregistrationCallback(reregistration_callback);
+        mode.run();
+#elif HARDWARE_DUCK_DOOR
+        log.info("Starting DUCK_DOOR mode");
+        DuckDoorMode mode(messenger, lora, led, nullptr, nullptr, &network_stats);
         mode.setReregistrationCallback(reregistration_callback);
         mode.run();
 #elif HARDWARE_CONTROLLER
