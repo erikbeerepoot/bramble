@@ -12,7 +12,7 @@ KiCad symbols: `schematics/bramble-duck-door/duck_door.kicad_sym` (project-local
 
 - [x] Schematic, layout, JLCPCB fab outputs (`jlcpcb/`)
 - [x] Rev 1 boards received (2026-12-12)
-- [ ] Bench bring-up: power, toggle IN1/IN2, read limits + I_SENSE
+- [ ] Bench bring-up with `DOORTEST` firmware: power, drive, limits, I_SENSE, VM_SENSE
 
 ## Increments
 
@@ -67,9 +67,9 @@ Matches existing firmware conventions in `src/board/bramble_v4_pins.h` (real RP2
 | 4 | 42 (ADC2) | VM_SENSE | optional 12V divider |
 | 5 | 41 (ADC1) | spare | |
 | 6 | 40 (ADC0) | I_SENSE | IPROPI node |
-| 7 | 39 | LIMIT_CLOSED | |
+| 7 | 39 | LIMIT_OPEN | swapped vs. original plan; matches built board |
 | 8 | 38 | IN2 | same pin as MOTOR_HI_2, PWM-capable |
-| 9 | 37 | LIMIT_OPEN | |
+| 9 | 37 | LIMIT_CLOSED | |
 | 10 | 36 | IN1 | same pin as MOTOR_HI_1, PWM-capable |
 | 11 | — | VDD | NC |
 | 12 | — | GND | |
