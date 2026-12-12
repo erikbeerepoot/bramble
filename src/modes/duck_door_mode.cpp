@@ -246,11 +246,15 @@ void DuckDoorMode::onActuatorCommand(const ActuatorPayload *payload)
             door_.requestStop(now_ms);
             break;
         case CMD_CONFIGURE: {
-            if (payload->param_length < 3) {
-                logger.error("CONFIGURE needs 3 param bytes, got %u", payload->param_length);
+            if (payload->param_length < 1) {
+                logger.error("CONFIGURE without a setting id");
                 return;
             }
-            uint16_t value = static_cast<uint16_t>(payload->params[1] | (payload->params[2] << 8));
+            // The hub omits the value bytes when the value is 0
+            uint16_t value = 0;
+            if (payload->param_length >= 3) {
+                value = static_cast<uint16_t>(payload->params[1] | (payload->params[2] << 8));
+            }
             logger.info("Command: CONFIGURE setting=%u value=%u", payload->params[0], value);
             applySetting(payload->params[0], value);
             return;
