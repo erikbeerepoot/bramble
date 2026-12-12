@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Droplet, Home, Thermometer } from 'lucide-react';
+import { Droplet, Home, Thermometer, DoorClosed } from 'lucide-react';
 import type { Node, Zone, SensorReading } from '../types';
 import { getOverallNodeHealth, NodeType } from '../types';
 import { getNodeLatestReading, getNodeSensorData } from '../api/client';
@@ -60,6 +60,8 @@ function NodeCard({ node, zone, onClick }: NodeCardProps) {
         return <Droplet className="w-3.5 h-3.5" />;
       case 'GREENHOUSE':
         return <Home className="w-3.5 h-3.5" />;
+      case 'DUCK_DOOR':
+        return <DoorClosed className="w-3.5 h-3.5" />;
       case 'SENSOR':
         return <Thermometer className="w-3.5 h-3.5" />;
       default:

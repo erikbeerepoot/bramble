@@ -9,6 +9,7 @@ import type {
   NodeMetadata,
   CustomTimeRange,
   Zone,
+  DoorAction,
 } from '../types';
 import {
   TIME_RANGES,
@@ -32,6 +33,7 @@ import {
 import { NodeType } from '../types';
 import CurtainControl from './CurtainControl';
 import type { CurtainAction } from './CurtainControl';
+import DoorControl from './DoorControl';
 import IrrigationControl from './IrrigationControl';
 import NodeNameEditor from './NodeNameEditor';
 import SensorChart from './SensorChart';
@@ -52,6 +54,20 @@ const ACTION_TO_EVENT_CODE: Record<CurtainAction, number> = {
   open: EventCode.EVENT_CURTAIN_OPENING,
   close: EventCode.EVENT_CURTAIN_CLOSING,
   stop: EventCode.EVENT_CURTAIN_STOPPED,
+};
+
+// The door reports OPENING/CLOSING when it starts moving, so those are what a
+// queued open/close waits for.
+const DOOR_ACTION_TO_EVENT_CODE: Record<DoorAction, number> = {
+  open: EventCode.EVENT_DOOR_OPENING,
+  close: EventCode.EVENT_DOOR_CLOSING,
+  stop: EventCode.EVENT_DOOR_STOPPED,
+};
+
+const DOOR_PENDING_LABELS: Record<DoorAction, string> = {
+  open: 'Door Open',
+  close: 'Door Close',
+  stop: 'Door Stop',
 };
 
 interface NodeDetailProps {
@@ -303,6 +319,25 @@ function NodeDetail({ node, zones, onBack, onUpdate, onDelete, onZoneCreated }: 
       fetchCommands();
 
       // Safety timeout — clear after 60s if never confirmed
+      pendingTimeoutRef.current = setTimeout(() => setPendingEvent(null), 60000);
+    },
+    [fetchEvents, fetchCommands]
+  );
+
+  const handleDoorCommandQueued = useCallback(
+    (action: DoorAction) => {
+      if (pendingTimeoutRef.current) clearTimeout(pendingTimeoutRef.current);
+
+      setPendingEvent({
+        action,
+        expectedEventCode: DOOR_ACTION_TO_EVENT_CODE[action],
+        createdAt: Date.now(),
+        status: 'pending',
+        label: DOOR_PENDING_LABELS[action],
+      });
+      fetchEvents();
+      fetchCommands();
+
       pendingTimeoutRef.current = setTimeout(() => setPendingEvent(null), 60000);
     },
     [fetchEvents, fetchCommands]
@@ -763,6 +798,10 @@ function NodeDetail({ node, zones, onBack, onUpdate, onDelete, onZoneCreated }: 
 
           {node.type === NodeType.GREENHOUSE && (
             <CurtainControl address={node.address} onCommandQueued={handleCommandQueued} />
+          )}
+
+          {node.type === NodeType.DUCK_DOOR && (
+            <DoorControl address={node.address} onCommandQueued={handleDoorCommandQueued} />
           )}
 
           {node.type === NodeType.IRRIGATION && (

@@ -54,6 +54,7 @@ export const NodeType = {
   SENSOR: 'SENSOR',
   IRRIGATION: 'IRRIGATION',
   GREENHOUSE: 'GREENHOUSE',
+  DUCK_DOOR: 'DUCK_DOOR',
   CONTROLLER: 'CONTROLLER',
   HUB: 'HUB',
   GENERIC: 'GENERIC',
@@ -280,6 +281,37 @@ export interface NodeEventsResponse {
   events: NodeEvent[];
 }
 
+// Duck door node (api/door.py mirrors src/util/door_controller.h).
+export type DoorAction = 'open' | 'close' | 'stop';
+export type DoorState = 'unknown' | 'open' | 'closed' | 'opening' | 'closing' | 'stopped' | 'fault';
+export type DoorFaultReason = 'none' | 'stall' | 'timeout' | 'both_limits' | 'wrong_limit';
+export type DoorLimitPolarity = 'normally_open' | 'normally_closed';
+export type DoorOpenDirection = 'forward' | 'reverse';
+
+// Decoded from the node's most recent door event, so every field reflects the
+// last move rather than live telemetry.
+export interface DoorStatus {
+  state: DoorState;
+  fault_reason: DoorFaultReason;
+  travel_ms: number;
+  peak_current_ma: number;
+  supply_mv: number;
+  limit_polarity: DoorLimitPolarity;
+  open_direction: DoorOpenDirection;
+  event_code: number;
+  timestamp: number; // unix milliseconds
+}
+
+// Settings persisted on the node. Any subset may be sent.
+export interface DoorSettings {
+  limit_polarity?: DoorLimitPolarity;
+  open_direction?: DoorOpenDirection;
+  travel_timeout_s?: number;
+  stall_current_ma?: number;
+  stall_time_ms?: number;
+  inrush_blanking_ms?: number;
+}
+
 // Audit log entry for an ad-hoc dashboard command. Schedules are tracked in
 // the schedules table; this is for valve-run/stop, curtain, wake-interval.
 export type NodeCommandStatus = 'pending' | 'confirmed' | 'failed' | 'expired' | 'cancelled';
@@ -288,6 +320,7 @@ export type NodeCommandType =
   | 'valve_open'
   | 'valve_close'
   | 'curtain'
+  | 'door'
   | 'wake_interval'
   | 'schedule_set'
   | 'schedule_remove';
