@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "duck_door")(type "KiCad")(uri "${KIPRJMOD}/duck_door.kicad_sym")(options "")(descr "Duck door motor board symbols"))
+)
