@@ -2,6 +2,7 @@
 
 #include "pico/stdlib.h"
 
+#include "door_controller_tests.h"
 #include "reliability_tests.h"
 #include "test_framework.h"
 
@@ -26,12 +27,15 @@ int main()
     bool reliability_passed = test_framework.runTestSuite(
         reliability_test_suite, reliability_test_suite_size, "Reliability Tests");
 
+    bool door_controller_passed = test_framework.runTestSuite(
+        door_controller_test_suite, door_controller_test_suite_size, "Door Controller Tests");
+
     // Print final results
     test_framework.printResults();
 
     printf("\n");
     printf("==========================================\n");
-    if (reliability_passed) {
+    if (reliability_passed && door_controller_passed) {
         printf("         ALL TESTS PASSED!                \n");
     } else {
         printf("         SOME TESTS FAILED!               \n");
