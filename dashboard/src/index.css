@@ -44,6 +44,120 @@
   --gray-950: 248 249 251;
 }
 
+/*
+ * Accent tokens (generated values; see plans/dark_mode.md). Light values are
+ * Tailwind defaults. Dark: tint backgrounds/borders are the 600 shade mixed
+ * into the card colour; text 600/700/800 use the light 400/300/200 shades.
+ * Solid shades used for buttons (bg-*-500..800) are not themed.
+ */
+:root {
+  --bg-red-50: 254 242 242;
+  --bg-red-100: 254 226 226;
+  --bg-red-200: 254 202 202;
+  --border-red-200: 254 202 202;
+  --border-red-300: 252 165 165;
+  --text-red-600: 220 38 38;
+  --text-red-700: 185 28 28;
+  --text-red-800: 153 27 27;
+  --bg-amber-50: 255 251 235;
+  --bg-amber-100: 254 243 199;
+  --bg-amber-200: 253 230 138;
+  --border-amber-200: 253 230 138;
+  --border-amber-300: 252 211 77;
+  --text-amber-600: 217 119 6;
+  --text-amber-700: 180 83 9;
+  --text-amber-800: 146 64 14;
+  --bg-emerald-50: 236 253 245;
+  --bg-emerald-100: 209 250 229;
+  --bg-emerald-200: 167 243 208;
+  --border-emerald-200: 167 243 208;
+  --border-emerald-300: 110 231 183;
+  --text-emerald-600: 5 150 105;
+  --text-emerald-700: 4 120 87;
+  --text-emerald-800: 6 95 70;
+  --bg-green-50: 240 253 244;
+  --bg-green-100: 220 252 231;
+  --bg-green-200: 187 247 208;
+  --border-green-200: 187 247 208;
+  --border-green-300: 134 239 172;
+  --text-green-600: 22 163 74;
+  --text-green-700: 21 128 61;
+  --text-green-800: 22 101 52;
+  --bg-blue-50: 239 246 255;
+  --bg-blue-100: 219 234 254;
+  --bg-blue-200: 191 219 254;
+  --border-blue-200: 191 219 254;
+  --border-blue-300: 147 197 253;
+  --text-blue-600: 37 99 235;
+  --text-blue-700: 29 78 216;
+  --text-blue-800: 30 64 175;
+  --bg-yellow-50: 254 252 232;
+  --bg-yellow-100: 254 249 195;
+  --bg-yellow-200: 254 240 138;
+  --border-yellow-200: 254 240 138;
+  --border-yellow-300: 253 224 71;
+  --text-yellow-600: 202 138 4;
+  --text-yellow-700: 161 98 7;
+  --text-yellow-800: 133 77 14;
+  --text-bramble-600: 22 163 74;
+  --text-bramble-700: 21 128 61;
+  --text-bramble-800: 22 101 52;
+}
+
+.dark {
+  --bg-red-50: 53 34 42;
+  --bg-red-100: 69 34 42;
+  --bg-red-200: 84 34 42;
+  --border-red-200: 104 35 41;
+  --border-red-300: 133 36 40;
+  --text-red-600: 248 113 113;
+  --text-red-700: 252 165 165;
+  --text-red-800: 254 202 202;
+  --bg-amber-50: 53 45 38;
+  --bg-amber-100: 68 52 35;
+  --bg-amber-200: 83 59 32;
+  --border-amber-200: 102 67 28;
+  --border-amber-300: 131 80 23;
+  --text-amber-600: 251 191 36;
+  --text-amber-700: 252 211 77;
+  --text-amber-800: 253 230 138;
+  --bg-emerald-50: 23 49 52;
+  --bg-emerald-100: 21 59 57;
+  --bg-emerald-200: 20 68 62;
+  --border-emerald-200: 18 80 68;
+  --border-emerald-300: 14 97 77;
+  --text-emerald-600: 52 211 153;
+  --text-emerald-700: 110 231 183;
+  --text-emerald-800: 167 243 208;
+  --bg-green-50: 25 51 47;
+  --bg-green-100: 25 62 50;
+  --bg-green-200: 25 72 52;
+  --border-green-200: 24 85 55;
+  --border-green-300: 24 104 60;
+  --text-green-600: 74 222 128;
+  --text-green-700: 134 239 172;
+  --text-green-800: 187 247 208;
+  --bg-blue-50: 28 42 70;
+  --bg-blue-100: 28 48 85;
+  --bg-blue-200: 29 53 101;
+  --border-blue-200: 30 59 120;
+  --border-blue-300: 32 69 149;
+  --text-blue-600: 96 165 250;
+  --text-blue-700: 147 197 253;
+  --text-blue-800: 191 219 254;
+  --bg-yellow-50: 51 48 38;
+  --bg-yellow-100: 65 56 34;
+  --bg-yellow-200: 79 64 31;
+  --border-yellow-200: 96 75 27;
+  --border-yellow-300: 123 91 22;
+  --text-yellow-600: 250 204 21;
+  --text-yellow-700: 253 224 71;
+  --text-yellow-800: 254 240 138;
+  --text-bramble-600: 74 222 128;
+  --text-bramble-700: 134 239 172;
+  --text-bramble-800: 187 247 208;
+}
+
 body {
   @apply bg-surface text-gray-900;
 }
@@ -57,7 +171,7 @@ body {
 }
 
 .btn-primary {
-  @apply bg-bramble-600 text-white hover:bg-bramble-700;
+  @apply bg-bramble-700 text-white hover:bg-bramble-800;
 }
 
 .btn-secondary {

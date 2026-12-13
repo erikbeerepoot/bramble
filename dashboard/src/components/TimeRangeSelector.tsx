@@ -22,8 +22,16 @@ function parseDateTimeLocal(value: string): number {
   return Math.floor(new Date(value).getTime() / 1000);
 }
 
-function TimeRangeSelector({ value, onChange, customRange, onCustomRangeChange }: TimeRangeSelectorProps) {
-  const ranges = Object.entries(TIME_RANGES) as [Exclude<TimeRange, 'custom'>, typeof TIME_RANGES[keyof typeof TIME_RANGES]][];
+function TimeRangeSelector({
+  value,
+  onChange,
+  customRange,
+  onCustomRangeChange,
+}: TimeRangeSelectorProps) {
+  const ranges = Object.entries(TIME_RANGES) as [
+    Exclude<TimeRange, 'custom'>,
+    (typeof TIME_RANGES)[keyof typeof TIME_RANGES],
+  ][];
 
   const handleStartChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (onCustomRangeChange && customRange) {
@@ -52,7 +60,7 @@ function TimeRangeSelector({ value, onChange, customRange, onCustomRangeChange }
             onClick={() => onChange(key)}
             className={`px-3 py-1 text-sm rounded-md transition-colors ${
               value === key
-                ? 'bg-bramble-600 text-white'
+                ? 'bg-bramble-700 text-white'
                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
           >
@@ -63,7 +71,7 @@ function TimeRangeSelector({ value, onChange, customRange, onCustomRangeChange }
           onClick={() => onChange('custom')}
           className={`px-3 py-1 text-sm rounded-md transition-colors ${
             value === 'custom'
-              ? 'bg-bramble-600 text-white'
+              ? 'bg-bramble-700 text-white'
               : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
           }`}
         >

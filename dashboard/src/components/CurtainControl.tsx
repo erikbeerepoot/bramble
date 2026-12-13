@@ -117,13 +117,13 @@ function CurtainControl({ address, onCommandQueued }: CurtainControlProps) {
           'open',
           'Open',
           ChevronUp,
-          'bg-green-600 text-white hover:bg-green-700 active:bg-green-800'
+          'bg-green-700 text-white hover:bg-green-800 active:bg-green-900'
         )}
         {renderActionButton(
           'stop',
           'Stop',
           Square,
-          'bg-amber-500 text-white hover:bg-amber-600 active:bg-amber-700'
+          'bg-amber-700 text-white hover:bg-amber-800 active:bg-amber-900'
         )}
         {renderActionButton(
           'close',

@@ -762,7 +762,7 @@ function NodeDetail({ node, zones, onBack, onUpdate, onDelete, onZoneCreated }: 
                   </p>
                   <button
                     onClick={() => setShowRebootConfirm(true)}
-                    className="btn bg-amber-600 text-white hover:bg-amber-700 w-full"
+                    className="btn bg-amber-700 text-white hover:bg-amber-800 w-full"
                   >
                     Reboot Node
                   </button>
@@ -909,7 +909,7 @@ function NodeDetail({ node, zones, onBack, onUpdate, onDelete, onZoneCreated }: 
               <button
                 onClick={handleReboot}
                 disabled={rebooting}
-                className="btn bg-amber-600 text-white hover:bg-amber-700 disabled:opacity-50"
+                className="btn bg-amber-700 text-white hover:bg-amber-800 disabled:opacity-50"
               >
                 {rebooting ? 'Queueing...' : 'Reboot'}
               </button>
