@@ -134,6 +134,32 @@ class TestDoorEndpoints:
         assert body['peak_current_ma'] == 1500
         assert body['event_code'] == int(EventCode.EVENT_DOOR_FAULT)
 
+    def test_status_ignores_retired_node_on_same_address(self, door_client, temp_db):
+        """A stale node holding the same address must not shadow the live one.
+
+        Addresses are reassigned whenever the hub registry is rebuilt, so the
+        nodes table accumulates retired rows pointing at an address someone
+        else now owns. The lookup has to pick the most recently seen row.
+        """
+        retired_id = 0x99887766554433
+        with temp_db._get_connection() as conn:
+            old = int(time.time()) - 86400 * 90
+            conn.execute("""
+                INSERT INTO nodes (device_id, address, node_type, first_seen_at,
+                                   last_seen_at, total_readings)
+                VALUES (?, ?, 'SENSOR', ?, ?, 0)
+            """, (retired_id, ADDRESS, old, old))
+
+        now_ms = int(time.time()) * 1000
+        temp_db.insert_event(DEVICE_ID, now_ms, int(EventCode.EVENT_DOOR_CLOSED),
+                             _door_event_hex(state=2, travel_ms=9681, peak_ma=245))
+
+        resp = door_client.get(f'/api/nodes/{ADDRESS}/door')
+        assert resp.status_code == 200
+        body = resp.get_json()
+        assert body['state'] == 'closed'
+        assert body['travel_ms'] == 9681
+
 
 class TestReconciliation:
     def _serial(self, temp_db):
