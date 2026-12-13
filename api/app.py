@@ -1825,10 +1825,19 @@ def control_curtain(address: int):
 
 
 def _device_id_for_address(db, address: int) -> Optional[int]:
-    """Look up a node's device_id from its LoRa address, or None."""
+    """Look up a node's device_id from its LoRa address, or None.
+
+    LoRa addresses are handed out afresh whenever the hub's registry is rebuilt,
+    so retired nodes keep rows claiming addresses that now belong to someone
+    else. Order by last_seen_at so the live node wins; without it the pick is
+    arbitrary and status lookups land on a node that stopped reporting months
+    ago.
+    """
     with db._get_connection() as conn:
         row = conn.execute(
-            "SELECT device_id FROM nodes WHERE address = ?", (address,)
+            "SELECT device_id FROM nodes WHERE address = ? "
+            "ORDER BY last_seen_at DESC LIMIT 1",
+            (address,)
         ).fetchone()
     return int(row[0]) if row else None
 
