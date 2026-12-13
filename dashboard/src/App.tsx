@@ -15,7 +15,8 @@ interface AppContextType {
   fetchZones: () => Promise<void>;
   updateNode: (node: Node) => void;
   removeNode: (deviceId: string) => void;
-  addZone: (zone: Zone) => void;
+  /** Insert a new zone or replace an existing one with the same id. */
+  saveZone: (zone: Zone) => void;
 }
 
 const AppContext = createContext<AppContextType | null>(null);
@@ -70,8 +71,12 @@ function App() {
     setNodes((prev) => prev.filter((n) => n.device_id !== deviceId));
   }, []);
 
-  const addZone = useCallback((zone: Zone) => {
-    setZones((prev) => [...prev, zone].sort((a, b) => a.name.localeCompare(b.name)));
+  const saveZone = useCallback((zone: Zone) => {
+    setZones((prev) =>
+      [...prev.filter((existing) => existing.id !== zone.id), zone].sort((a, b) =>
+        a.name.localeCompare(b.name)
+      )
+    );
   }, []);
 
   const checkConnection = useCallback(async () => {
@@ -127,7 +132,7 @@ function App() {
     fetchZones,
     updateNode,
     removeNode,
-    addZone,
+    saveZone,
   };
 
   return (

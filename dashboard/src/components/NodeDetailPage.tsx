@@ -8,7 +8,7 @@ import NodeDetail from './NodeDetail';
 function NodeDetailPage() {
   const { deviceId } = useParams<{ deviceId: string }>();
   const navigate = useNavigate();
-  const { nodes, zones, updateNode, removeNode, addZone } = useAppContext();
+  const { nodes, zones, updateNode, removeNode, saveZone } = useAppContext();
   const [node, setNode] = useState<Node | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +22,7 @@ function NodeDetailPage() {
       }
 
       // First try to find the node in the cached list
-      const cachedNode = nodes.find(n => n.device_id === deviceId);
+      const cachedNode = nodes.find((n) => n.device_id === deviceId);
       if (cachedNode) {
         setNode(cachedNode);
         setLoading(false);
@@ -46,7 +46,7 @@ function NodeDetailPage() {
   // Update local node state when it changes in the nodes list
   useEffect(() => {
     if (node && deviceId) {
-      const updatedNode = nodes.find(n => n.device_id === deviceId);
+      const updatedNode = nodes.find((n) => n.device_id === deviceId);
       if (updatedNode) {
         setNode(updatedNode);
       }
@@ -75,10 +75,7 @@ function NodeDetailPage() {
     return (
       <div className="card bg-red-50 border border-red-200">
         <p className="text-red-700">Error: {error || 'Node not found'}</p>
-        <button
-          onClick={handleBack}
-          className="mt-2 btn btn-primary"
-        >
+        <button onClick={handleBack} className="mt-2 btn btn-primary">
           Back to Nodes
         </button>
       </div>
@@ -92,7 +89,7 @@ function NodeDetailPage() {
       onBack={handleBack}
       onUpdate={handleUpdate}
       onDelete={removeNode}
-      onZoneCreated={addZone}
+      onZoneCreated={saveZone}
     />
   );
 }

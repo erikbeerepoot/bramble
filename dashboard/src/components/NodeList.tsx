@@ -1,9 +1,10 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronDown, ChevronRight, RefreshCw } from 'lucide-react';
+import { ChevronDown, ChevronRight, Pencil, RefreshCw } from 'lucide-react';
 import type { Node, Zone } from '../types';
 import { useAppContext } from '../App';
 import NodeCard from './NodeCard';
+import ZoneModal from './ZoneModal';
 
 interface ZoneGroup {
   zone: Zone | null;
@@ -11,10 +12,11 @@ interface ZoneGroup {
 }
 
 function NodeList() {
-  const { nodes, zones, loading, refreshing, error, fetchNodes } = useAppContext();
+  const { nodes, zones, loading, refreshing, error, fetchNodes, saveZone } = useAppContext();
   const navigate = useNavigate();
   const [collapsedZones, setCollapsedZones] = useState<Set<number | 'unzoned'>>(new Set());
   const [hideOffline, setHideOffline] = useState(false);
+  const [editingZone, setEditingZone] = useState<Zone | null>(null);
 
   const onlineNodes = nodes.filter((n) => n.online);
   const offlineNodes = nodes.filter((n) => !n.online);
@@ -173,34 +175,46 @@ function NodeList() {
 
             return (
               <div key={zoneKey}>
-                <button
-                  onClick={() => toggleZone(zoneKey)}
-                  className="flex items-center gap-2.5 mb-3 text-gray-800 hover:text-gray-900 transition-colors group"
-                >
-                  {isCollapsed ? (
-                    <ChevronRight className="w-4 h-4 text-gray-500 group-hover:text-gray-700" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4 text-gray-500 group-hover:text-gray-700" />
+                <div className="flex items-center gap-1 mb-3">
+                  <button
+                    onClick={() => toggleZone(zoneKey)}
+                    className="flex items-center gap-2.5 text-gray-800 hover:text-gray-900 transition-colors group"
+                  >
+                    {isCollapsed ? (
+                      <ChevronRight className="w-4 h-4 text-gray-500 group-hover:text-gray-700" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 text-gray-500 group-hover:text-gray-700" />
+                    )}
+                    {group.zone ? (
+                      <>
+                        <span
+                          className="w-2.5 h-2.5 rounded-full shadow-sm"
+                          style={{
+                            backgroundColor: group.zone.color,
+                            boxShadow: `0 0 6px ${group.zone.color}40`,
+                          }}
+                        />
+                        <span className="font-medium">{group.zone.name}</span>
+                      </>
+                    ) : (
+                      <span className="font-medium text-gray-500">Unzoned</span>
+                    )}
+                    <span className="text-sm text-gray-500">
+                      ({group.nodes.length} node{group.nodes.length !== 1 ? 's' : ''}, {onlineCount}{' '}
+                      online)
+                    </span>
+                  </button>
+                  {group.zone && (
+                    <button
+                      onClick={() => setEditingZone(group.zone)}
+                      className="p-1.5 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+                      title={`Edit ${group.zone.name}`}
+                      aria-label={`Edit ${group.zone.name}`}
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                    </button>
                   )}
-                  {group.zone ? (
-                    <>
-                      <span
-                        className="w-2.5 h-2.5 rounded-full shadow-sm"
-                        style={{
-                          backgroundColor: group.zone.color,
-                          boxShadow: `0 0 6px ${group.zone.color}40`,
-                        }}
-                      />
-                      <span className="font-medium">{group.zone.name}</span>
-                    </>
-                  ) : (
-                    <span className="font-medium text-gray-500">Unzoned</span>
-                  )}
-                  <span className="text-sm text-gray-500">
-                    ({group.nodes.length} node{group.nodes.length !== 1 ? 's' : ''}, {onlineCount}{' '}
-                    online)
-                  </span>
-                </button>
+                </div>
 
                 {!isCollapsed && (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -218,6 +232,17 @@ function NodeList() {
             );
           })}
         </div>
+      )}
+
+      {editingZone && (
+        <ZoneModal
+          zone={editingZone}
+          onClose={() => setEditingZone(null)}
+          onSaved={(zone) => {
+            saveZone(zone);
+            setEditingZone(null);
+          }}
+        />
       )}
     </div>
   );

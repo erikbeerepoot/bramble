@@ -441,8 +441,8 @@ function NodeDetail({ node, zones, onBack, onUpdate, onDelete, onZoneCreated }: 
           <h2 className="text-xl sm:text-2xl font-bold text-gray-900 truncate">{displayName}</h2>
           {currentZone && (
             <span
-              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium mt-1"
-              style={{ backgroundColor: currentZone.color + '18', color: currentZone.color }}
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium mt-1 text-gray-700"
+              style={{ backgroundColor: currentZone.color + '18' }}
             >
               <span
                 className="w-2 h-2 rounded-full"
