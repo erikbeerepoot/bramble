@@ -161,6 +161,64 @@ class TestDoorEndpoints:
         assert body['travel_ms'] == 9681
 
 
+class TestAddressLookup:
+    """Address -> device_id resolution behind the door status and command endpoints."""
+
+    def _fake_hub(self, monkeypatch, nodes: list[str]):
+        """Point get_serial() at a stub whose LIST_NODES returns these NODE lines."""
+        import app as flask_app
+
+        class FakeSerial:
+            def send_command(self, command, timeout=None):
+                assert command == 'LIST_NODES'
+                return [f'NODE_LIST {len(nodes)}'] + nodes
+
+        monkeypatch.setattr(flask_app, 'serial_interface', FakeSerial())
+
+    def test_hub_registry_wins_over_stale_nodes_row(self, door_client, temp_db, monkeypatch):
+        """The hub registry is the only authority on who owns an address now.
+
+        nodes.last_seen_at only advances on sensor readings, so a door node
+        looks stale there however recently it reported — ordering the table by
+        it still picks the retired node and the status poll 404s forever.
+        """
+        retired_id = 0x99887766554433
+        with temp_db._get_connection() as conn:
+            conn.execute("""
+                INSERT INTO nodes (device_id, address, node_type, first_seen_at,
+                                   last_seen_at, total_readings)
+                VALUES (?, ?, 'SENSOR', ?, ?, 0)
+            """, (retired_id, ADDRESS, int(time.time()), int(time.time())))
+
+        self._fake_hub(monkeypatch, [f'NODE {ADDRESS} {DEVICE_ID} DUCK_DOOR 1 4 196625 0'])
+
+        now_ms = int(time.time()) * 1000
+        temp_db.insert_event(DEVICE_ID, now_ms, int(EventCode.EVENT_DOOR_CLOSED),
+                             _door_event_hex(state=2, travel_ms=9681))
+
+        resp = door_client.get(f'/api/nodes/{ADDRESS}/door')
+        assert resp.status_code == 200
+        assert resp.get_json()['travel_ms'] == 9681
+
+    def test_falls_back_to_database_when_hub_unreachable(self, door_client, temp_db,
+                                                         monkeypatch):
+        import app as flask_app
+
+        class DeadSerial:
+            def send_command(self, command, timeout=None):
+                raise TimeoutError('hub did not answer')
+
+        monkeypatch.setattr(flask_app, 'serial_interface', DeadSerial())
+
+        now_ms = int(time.time()) * 1000
+        temp_db.insert_event(DEVICE_ID, now_ms, int(EventCode.EVENT_DOOR_CLOSED),
+                             _door_event_hex(state=2, travel_ms=7001))
+
+        resp = door_client.get(f'/api/nodes/{ADDRESS}/door')
+        assert resp.status_code == 200
+        assert resp.get_json()['travel_ms'] == 7001
+
+
 class TestReconciliation:
     def _serial(self, temp_db):
         from serial_interface import SerialInterface

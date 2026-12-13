@@ -69,6 +69,10 @@ def app_client(temp_db):
     # Prevent serial connection attempt
     flask_app.serial_interface = None
     flask_app.sensor_db = temp_db
+    # The address -> device_id map is cached in a module global; a value left
+    # over from another test would decide this one's lookups
+    flask_app._hub_address_map_cache = None
+    flask_app._hub_address_map_fetched_at = 0.0
 
     flask_app.app.config['TESTING'] = True
 

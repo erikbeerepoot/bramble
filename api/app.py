@@ -42,6 +42,11 @@ sensor_db: Optional[SensorDatabase] = None
 # Initialize serial interface
 serial_interface: Optional[SerialInterface] = None
 
+# Cached address -> device_id map from the hub registry (see _hub_address_map)
+HUB_ADDRESS_MAP_TTL_SECONDS = 30
+_hub_address_map_cache: Optional[dict[int, int]] = None
+_hub_address_map_fetched_at: float = 0.0
+
 
 def get_database() -> SensorDatabase:
     """Get database instance, initializing if needed."""
@@ -1824,15 +1829,59 @@ def control_curtain(address: int):
         return jsonify({'error': str(e)}), 500
 
 
+def _hub_address_map() -> dict[int, int]:
+    """Current address -> device_id map from the hub registry, or {} if unavailable.
+
+    Cached briefly so a polling client does not spend a UART round trip per
+    request while the hub is busy with LoRa.
+    """
+    global _hub_address_map_cache, _hub_address_map_fetched_at
+
+    now = time.time()
+    if (_hub_address_map_cache is not None and
+            now - _hub_address_map_fetched_at < HUB_ADDRESS_MAP_TTL_SECONDS):
+        return _hub_address_map_cache
+
+    mapping: dict[int, int] = {}
+    try:
+        responses = get_serial().send_command('LIST_NODES', timeout=2.0)
+        if responses and responses[0].startswith('NODE_LIST'):
+            # Format: NODE <addr> <device_id> <type> <online> <last_seen_sec> ...
+            for line in responses[1:]:
+                parts = line.split()
+                if len(parts) >= 6 and parts[0] == 'NODE':
+                    try:
+                        mapping[int(parts[1])] = int(parts[2])
+                    except ValueError:
+                        logger.warning(f"Malformed NODE line in registry: {line}")
+    except Exception as e:
+        logger.warning(f"Could not read hub node registry for address lookup: {e}")
+        return _hub_address_map_cache or {}
+
+    if mapping:
+        _hub_address_map_cache = mapping
+        _hub_address_map_fetched_at = now
+    return mapping
+
+
 def _device_id_for_address(db, address: int) -> Optional[int]:
     """Look up a node's device_id from its LoRa address, or None.
 
-    LoRa addresses are handed out afresh whenever the hub's registry is rebuilt,
-    so retired nodes keep rows claiming addresses that now belong to someone
-    else. Order by last_seen_at so the live node wins; without it the pick is
-    arbitrary and status lookups land on a node that stopped reporting months
-    ago.
+    The hub registry is the only authority on which device owns an address
+    right now, so ask it first. LoRa addresses are handed out afresh whenever
+    the registry is rebuilt, and the nodes table keeps rows from retired nodes
+    still claiming addresses that now belong to someone else.
+
+    The nodes table is the fallback for when the hub link is down, but it is a
+    poor one: nodes.address and nodes.last_seen_at only advance on sensor
+    readings (_update_node_stats), so a node that reports events alone — a
+    door, a curtain — can hold a stale address there however recently it
+    spoke, and ordering by last_seen_at then still picks the retired node.
     """
+    device_id = _hub_address_map().get(address)
+    if device_id is not None:
+        return device_id
+
     with db._get_connection() as conn:
         row = conn.execute(
             "SELECT device_id FROM nodes WHERE address = ? "
