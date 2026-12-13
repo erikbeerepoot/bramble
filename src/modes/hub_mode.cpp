@@ -26,6 +26,9 @@ constexpr uint32_t MAINTENANCE_INTERVAL_MS = 300000;      // 5 minutes
 constexpr uint32_t DATETIME_QUERY_INTERVAL_MS = 3600000;  // 1 hour
 constexpr uint32_t DATETIME_RETRY_INTERVAL_MS = 5000;     // 5 seconds retry if RTC not running
 
+// Seconds a node should wait before asking again after a failed registration
+constexpr uint8_t REGISTRATION_RETRY_INTERVAL_SECONDS = 30;
+
 // Safe uint64_t formatting — see src/util/format.h for details
 using bramble::format::uint64_to_hex;
 using bramble::format::uint64_to_str;
@@ -212,6 +215,19 @@ void HubMode::processIncomingMessage(uint8_t *rx_buffer, int rx_len, uint32_t cu
 
             // Don't call base class - would cause double handling of CHECK_UPDATES
             // (base class calls global processIncomingMessage which also calls hub_router)
+            return;
+        } else if (header->type == MSG_TYPE_REGISTRATION) {
+            const RegistrationPayload *registration =
+                reinterpret_cast<const RegistrationPayload *>(rx_buffer + sizeof(MessageHeader));
+            size_t payload_length = static_cast<size_t>(rx_len) - sizeof(MessageHeader);
+
+            // ACK first: the request is RELIABLE and the node retries without one
+            messenger_.processIncomingMessage(rx_buffer, rx_len);
+
+            handleRegistration(header->src_addr, registration, payload_length, current_time);
+
+            // Don't call the base class: it would track activity against the
+            // unregistered source address rather than the one just assigned
             return;
         } else if (header->type == MSG_TYPE_SENSOR_DATA) {
             // Forward individual sensor readings to Raspberry Pi
@@ -881,6 +897,51 @@ void HubMode::handleEventLogBatch(uint16_t source_addr, const EventLogBatchPaylo
     }
 
     logger.debug("Forwarded %u event log records from node %u", record_count, source_addr);
+}
+
+void HubMode::handleRegistration(uint16_t source_addr, const RegistrationPayload *payload,
+                                 size_t payload_length, uint32_t current_time)
+{
+    char device_hex[17];
+    bramble::format::uint64_to_hex(payload->device_id, device_hex, sizeof(device_hex));
+
+    // valve_count is a trailing field; nodes on older firmware send 30 bytes
+    uint8_t valve_count =
+        payload_length >= sizeof(RegistrationPayload) ? payload->valve_count : 0;
+
+    // device_name is not guaranteed to be terminated on the wire
+    char device_name[sizeof(payload->device_name) + 1];
+    memcpy(device_name, payload->device_name, sizeof(payload->device_name));
+    device_name[sizeof(payload->device_name)] = '\0';
+
+    uint16_t assigned_address =
+        address_manager_->registerNode(payload->device_id, payload->node_type,
+                                       payload->capabilities, payload->firmware_ver, device_name,
+                                       valve_count);
+
+    uint8_t status = REG_SUCCESS;
+    if (assigned_address == ADDRESS_HUB) {  // registerNode returns 0x0000 on failure
+        status = address_manager_->isAddressSpaceFull() ? REG_ERROR_FULL : REG_ERROR_INVALID;
+        logger.error("Registration failed for device 0x%s (type=%u): %s", device_hex,
+                     payload->node_type, status == REG_ERROR_FULL ? "address space full"
+                                                                  : "invalid registration data");
+    } else {
+        // Survive a hub reboot: an address the node has persisted but the hub
+        // has forgotten is worse than no address at all
+        Flash flash_hal;
+        address_manager_->persist(flash_hal);
+        address_manager_->updateLastSeen(assigned_address, current_time);
+        hub_router_->updateRouteOnline(assigned_address);
+        logger.info("Registered device 0x%s ('%s', type=%u) as address 0x%04X", device_hex,
+                    device_name, payload->node_type, assigned_address);
+    }
+
+    if (!messenger_.sendRegistrationResponse(source_addr, payload->device_id, assigned_address,
+                                             status, REGISTRATION_RETRY_INTERVAL_SECONDS,
+                                             current_time / 1000)) {
+        // The node retries on its own schedule, so a lost response is recoverable
+        logger.warn("Failed to send registration response to device 0x%s", device_hex);
+    }
 }
 
 void HubMode::handleHeartbeat(uint16_t source_addr, const HeartbeatPayload *payload, int16_t rssi)
