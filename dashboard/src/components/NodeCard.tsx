@@ -52,7 +52,9 @@ function NodeCard({ node, zone, onClick }: NodeCardProps) {
     }
   }, [node.device_id, node.online, node.type]);
 
-  const hasSparkline = (node.type === NodeType.SENSOR || node.type === NodeType.GREENHOUSE) && sparklineData.length >= 2;
+  const hasSparkline =
+    (node.type === NodeType.SENSOR || node.type === NodeType.GREENHOUSE) &&
+    sparklineData.length >= 2;
 
   const getNodeIcon = (type: string) => {
     switch (type) {
@@ -97,8 +99,8 @@ function NodeCard({ node, zone, onClick }: NodeCardProps) {
           className="w-2.5 h-2.5 rounded-full shadow-sm"
           title={HEALTH_LABEL[health]}
           style={{
-            backgroundColor: node.online ? zoneColor || '#22c55e' : '#9ca3af',
-            boxShadow: node.online ? `0 0 6px ${zoneColor || '#22c55e'}60` : '0 0 4px #9ca3af40',
+            backgroundColor: node.online ? '#22c55e' : '#9ca3af',
+            boxShadow: node.online ? '0 0 6px #22c55e60' : '0 0 4px #9ca3af40',
           }}
         ></div>
       </div>
@@ -107,19 +109,11 @@ function NodeCard({ node, zone, onClick }: NodeCardProps) {
         {/* Name & badge */}
         <div className="flex items-center gap-3 mb-3">
           <h3 className="text-base font-semibold text-gray-900 truncate">{displayName}</h3>
+          {/* Status uses fixed status colours (zone colour is for markers only) */}
           <span
-            className="px-2.5 py-0.5 rounded-full text-xs font-medium"
-            style={
-              zoneColor
-                ? {
-                    backgroundColor: `${zoneColor}15`,
-                    color: zoneColor,
-                  }
-                : {
-                    backgroundColor: node.online ? '#22c55e15' : '#ef444415',
-                    color: node.online ? '#22c55e' : '#ef4444',
-                  }
-            }
+            className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
+              node.online ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'
+            }`}
           >
             {node.online ? 'Online' : 'Offline'}
           </span>

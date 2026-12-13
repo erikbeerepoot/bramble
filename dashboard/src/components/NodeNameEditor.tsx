@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Node, NodeMetadata, Zone } from '../types';
 import { updateNodeMetadata, setNodeZone } from '../api/client';
-import CreateZoneModal from './CreateZoneModal';
+import ZoneModal from './ZoneModal';
 
 interface NodeNameEditorProps {
   node: Node;
@@ -14,13 +14,15 @@ function NodeNameEditor({ node, zones, onUpdate, onZoneCreated }: NodeNameEditor
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(node.metadata?.name || '');
   const [notes, setNotes] = useState(node.metadata?.notes || '');
-  const [selectedZoneId, setSelectedZoneId] = useState<number | null>(node.metadata?.zone_id ?? null);
+  const [selectedZoneId, setSelectedZoneId] = useState<number | null>(
+    node.metadata?.zone_id ?? null
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showCreateZone, setShowCreateZone] = useState(false);
   const [expanded, setExpanded] = useState(false);
 
-  const currentZone = zones.find(z => z.id === node.metadata?.zone_id);
+  const currentZone = zones.find((z) => z.id === node.metadata?.zone_id);
 
   const handleSave = async () => {
     setSaving(true);
@@ -70,13 +72,22 @@ function NodeNameEditor({ node, zones, onUpdate, onZoneCreated }: NodeNameEditor
           <div className="flex items-center gap-1.5">
             <h3 className="text-lg font-medium text-gray-900">Node Info</h3>
             <svg
-              onClick={(e) => { e.stopPropagation(); setExpanded(true); setEditing(true); }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setExpanded(true);
+                setEditing(true);
+              }}
               className="w-4 h-4 text-gray-400 hover:text-bramble-600 cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+              />
             </svg>
           </div>
           <svg
@@ -93,7 +104,9 @@ function NodeNameEditor({ node, zones, onUpdate, onZoneCreated }: NodeNameEditor
           <dl className="space-y-2 mt-4">
             <div>
               <dt className="text-sm text-gray-500">Name</dt>
-              <dd className="text-gray-900">{node.metadata?.name || <span className="text-gray-400 italic">Not set</span>}</dd>
+              <dd className="text-gray-900">
+                {node.metadata?.name || <span className="text-gray-400 italic">Not set</span>}
+              </dd>
             </div>
             <div>
               <dt className="text-sm text-gray-500">Zone</dt>
@@ -113,11 +126,15 @@ function NodeNameEditor({ node, zones, onUpdate, onZoneCreated }: NodeNameEditor
             </div>
             <div>
               <dt className="text-sm text-gray-500">Notes</dt>
-              <dd className="text-gray-900">{node.metadata?.notes || <span className="text-gray-400 italic">Not set</span>}</dd>
+              <dd className="text-gray-900">
+                {node.metadata?.notes || <span className="text-gray-400 italic">Not set</span>}
+              </dd>
             </div>
             <div>
               <dt className="text-sm text-gray-500">Device ID</dt>
-              <dd className="text-gray-900 font-mono text-sm">{BigInt(node.device_id).toString(16).toUpperCase()}</dd>
+              <dd className="text-gray-900 font-mono text-sm">
+                {BigInt(node.device_id).toString(16).toUpperCase()}
+              </dd>
             </div>
             <div>
               <dt className="text-sm text-gray-500">LoRa Address</dt>
@@ -172,7 +189,7 @@ function NodeNameEditor({ node, zones, onUpdate, onZoneCreated }: NodeNameEditor
               className="input flex-1"
             >
               <option value="">No zone</option>
-              {zones.map(zone => (
+              {zones.map((zone) => (
                 <option key={zone.id} value={zone.id}>
                   {zone.name}
                 </option>
@@ -191,9 +208,9 @@ function NodeNameEditor({ node, zones, onUpdate, onZoneCreated }: NodeNameEditor
             <div className="mt-1 flex items-center space-x-2 text-sm text-gray-500">
               <span
                 className="w-3 h-3 rounded-full"
-                style={{ backgroundColor: zones.find(z => z.id === selectedZoneId)?.color }}
+                style={{ backgroundColor: zones.find((z) => z.id === selectedZoneId)?.color }}
               />
-              <span>{zones.find(z => z.id === selectedZoneId)?.name}</span>
+              <span>{zones.find((z) => z.id === selectedZoneId)?.name}</span>
             </div>
           )}
         </div>
@@ -213,28 +230,17 @@ function NodeNameEditor({ node, zones, onUpdate, onZoneCreated }: NodeNameEditor
         </div>
 
         <div className="flex space-x-3 pt-2">
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            className="btn btn-primary"
-          >
+          <button onClick={handleSave} disabled={saving} className="btn btn-primary">
             {saving ? 'Saving...' : 'Save'}
           </button>
-          <button
-            onClick={handleCancel}
-            disabled={saving}
-            className="btn btn-secondary"
-          >
+          <button onClick={handleCancel} disabled={saving} className="btn btn-secondary">
             Cancel
           </button>
         </div>
       </div>
 
       {showCreateZone && (
-        <CreateZoneModal
-          onClose={() => setShowCreateZone(false)}
-          onCreated={handleZoneCreated}
-        />
+        <ZoneModal onClose={() => setShowCreateZone(false)} onSaved={handleZoneCreated} />
       )}
     </div>
   );
