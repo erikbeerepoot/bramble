@@ -85,7 +85,7 @@ function ActiveWateringRow({
           type="button"
           onClick={handleStop}
           disabled={stopping}
-          className="flex-shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-md border border-red-300 bg-white text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50 transition-colors"
+          className="flex-shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-md border border-red-300 bg-surface-card text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50 transition-colors"
         >
           {stopping && <Loader2 className="w-3 h-3 animate-spin" />}
           Stop

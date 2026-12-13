@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import type { Node, Zone } from './types';
 import { getNodes, checkHealth, getZones } from './api/client';
 import { REFRESH_INTERVAL_MS } from './config';
+import ThemeToggle from './components/ThemeToggle';
 
 interface AppContextType {
   nodes: Node[];
@@ -154,7 +155,7 @@ function App() {
                   </span>
                 </div>
               </div>
-              <nav className="flex gap-2 sm:gap-4 shrink-0">
+              <nav className="flex items-center gap-2 sm:gap-4 shrink-0">
                 <Link
                   to="/nodes"
                   className={`px-3 py-1.5 rounded text-sm font-medium transition-opacity ${
@@ -187,6 +188,7 @@ function App() {
                 >
                   Settings
                 </Link>
+                <ThemeToggle />
               </nav>
             </div>
           </div>

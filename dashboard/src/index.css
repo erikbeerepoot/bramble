@@ -2,14 +2,54 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Theme tokens (space-separated RGB). Tailwind's `gray` and `surface`
+ * colours read these, so the whole UI flips with the `dark` class on <html>.
+ * Dark grays are not a mirror of light: 50-100 are raised backgrounds,
+ * 200-300 borders, 400-600 muted text, 700-900 body text.
+ */
+:root {
+  color-scheme: light;
+  --surface: 248 248 249;
+  --surface-card: 255 255 255;
+  --surface-muted: 243 244 246;
+  --gray-50: 249 250 251;
+  --gray-100: 243 244 246;
+  --gray-200: 229 231 235;
+  --gray-300: 209 213 219;
+  --gray-400: 156 163 175;
+  --gray-500: 107 114 128;
+  --gray-600: 75 85 99;
+  --gray-700: 55 65 81;
+  --gray-800: 31 41 55;
+  --gray-900: 17 24 39;
+  --gray-950: 3 7 18;
+}
+
+.dark {
+  color-scheme: dark;
+  --surface: 15 20 27;
+  --surface-card: 26 33 43;
+  --surface-muted: 34 42 53;
+  --gray-50: 32 40 51;
+  --gray-100: 38 47 59;
+  --gray-200: 51 60 74;
+  --gray-300: 71 81 96;
+  --gray-400: 134 143 158;
+  --gray-500: 145 154 168;
+  --gray-600: 168 176 189;
+  --gray-700: 196 202 211;
+  --gray-800: 221 225 231;
+  --gray-900: 237 240 244;
+  --gray-950: 248 249 251;
+}
+
 body {
-  background-color: theme('colors.surface.DEFAULT');
-  @apply text-gray-900;
+  @apply bg-surface text-gray-900;
 }
 
 .card {
-  background-color: theme('colors.surface.card');
-  @apply rounded-xl shadow-sm p-4 overflow-hidden;
+  @apply bg-surface-card rounded-xl shadow-sm p-4 overflow-hidden;
 }
 
 .btn {
@@ -25,7 +65,7 @@ body {
 }
 
 .input {
-  @apply border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bramble-500 focus:border-transparent;
+  @apply bg-surface-card border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-bramble-500 focus:border-transparent;
 }
 
 /* Hide scrollbar for chip/pill horizontal scrollers */

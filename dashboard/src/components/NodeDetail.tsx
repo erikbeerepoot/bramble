@@ -892,7 +892,7 @@ function NodeDetail({ node, zones, onBack, onUpdate, onDelete, onZoneCreated }: 
       {/* Delete Confirmation Dialog */}
       {showRebootConfirm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md mx-4 shadow-xl">
+          <div className="bg-surface-card rounded-lg p-6 max-w-md mx-4 shadow-xl">
             <h3 className="text-lg font-medium text-gray-900 mb-2">Reboot Node?</h3>
             <p className="text-sm text-gray-500 mb-4">
               This will queue a reboot command for <strong>{displayName}</strong>. The node will
@@ -920,7 +920,7 @@ function NodeDetail({ node, zones, onBack, onUpdate, onDelete, onZoneCreated }: 
 
       {showDeleteConfirm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md mx-4 shadow-xl">
+          <div className="bg-surface-card rounded-lg p-6 max-w-md mx-4 shadow-xl">
             <h3 className="text-lg font-medium text-gray-900 mb-2">Delete Node?</h3>
             <p className="text-sm text-gray-500 mb-4">
               This will permanently delete <strong>{displayName}</strong> and all its sensor data

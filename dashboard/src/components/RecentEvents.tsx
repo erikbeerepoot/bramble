@@ -686,7 +686,7 @@ export function RecentEvents({
   const totalRows = events.length + (commands?.length ?? 0);
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
+    <div className="bg-surface-card rounded-xl border border-gray-200 shadow-sm">
       <div className="px-5 py-4 border-b border-gray-200">
         <h2 className="font-semibold text-gray-900">Recent Activity</h2>
         <p className="text-xs text-gray-500 mt-0.5">{totalRows} entries</p>

@@ -371,8 +371,8 @@ function IrrigationControl({
               title="This valve is open right now."
             >
               <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-75 animate-ping" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white" />
+                <span className="absolute inline-flex h-full w-full rounded-full bg-surface-card opacity-75 animate-ping" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-surface-card" />
               </span>
               LIVE
             </span>
@@ -493,7 +493,7 @@ function IrrigationControl({
   return (
     <div className="space-y-4">
       {/* Run Once */}
-      <div className="bg-white rounded-2xl shadow-md p-5">
+      <div className="bg-surface-card rounded-2xl shadow-md p-5">
         <div className="flex items-center gap-2 mb-5">
           <Zap className="w-5 h-5 text-gray-500" />
           <h2 className="font-semibold text-gray-900">Run Once</h2>
@@ -525,7 +525,7 @@ function IrrigationControl({
       {showAddForm && (
         <div className="fixed inset-0 z-40 flex items-center justify-center p-4">
           <div className="fixed inset-0 bg-black/40" onClick={() => setShowAddForm(false)} />
-          <div className="relative z-50 bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[85vh] overflow-y-auto">
+          <div className="relative z-50 bg-surface-card rounded-2xl shadow-2xl w-full max-w-md max-h-[85vh] overflow-y-auto">
             <div className="px-6 pb-8 pt-6">
               <h2 className="text-xl font-semibold text-gray-900 mb-6 text-center">New Schedule</h2>
 
@@ -538,7 +538,9 @@ function IrrigationControl({
                       key={v}
                       onClick={() => setFormValve(v)}
                       className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all ${
-                        formValve === v ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600'
+                        formValve === v
+                          ? 'bg-surface-card text-gray-900 shadow-sm'
+                          : 'text-gray-600'
                       }`}
                     >
                       {valveLabel(v)}
@@ -593,7 +595,7 @@ function IrrigationControl({
                         className={`w-11 h-11 rounded-full font-medium text-sm transition-all ${
                           isSelected
                             ? 'bg-blue-600 text-white'
-                            : 'bg-white border-2 border-gray-300 text-gray-700 active:bg-gray-50'
+                            : 'bg-surface-card border-2 border-gray-300 text-gray-700 active:bg-gray-50'
                         }`}
                       >
                         {day.charAt(0)}

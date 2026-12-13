@@ -94,7 +94,9 @@ function ValveGroups() {
   }, [resyncStatus]);
 
   const handleDelete = async (group: ValveGroup) => {
-    if (!window.confirm(`Delete valve group "${group.name}"? This removes the master valve link.`)) {
+    if (
+      !window.confirm(`Delete valve group "${group.name}"? This removes the master valve link.`)
+    ) {
       return;
     }
     setDeletingId(group.id);
@@ -333,10 +335,7 @@ function ValveGroupModal({ group, valveNodes, onClose, onSaved }: ValveGroupModa
 
   // The master valve cannot also be a member. Build the set of valves already
   // claimed (as members) so we don't offer duplicates in the picker.
-  const claimedMemberKeys = useMemo(
-    () => new Set(form.members.map(memberKey)),
-    [form.members]
-  );
+  const claimedMemberKeys = useMemo(() => new Set(form.members.map(memberKey)), [form.members]);
 
   const addMember = () => {
     if (!memberDeviceId) return;
@@ -414,13 +413,12 @@ function ValveGroupModal({ group, valveNodes, onClose, onSaved }: ValveGroupModa
   };
 
   // Valve options for a node with the given valve_count.
-  const valveOptions = (count: number): number[] =>
-    Array.from({ length: count }, (_, i) => i);
+  const valveOptions = (count: number): number[] => Array.from({ length: count }, (_, i) => i);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative z-50 bg-white rounded-lg shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div className="relative z-50 bg-surface-card rounded-lg shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <div className="px-6 py-4 border-b border-gray-200">
           <h3 className="text-lg font-medium text-gray-900">
             {isEdit ? 'Edit Valve Group' : 'Create Valve Group'}
@@ -503,8 +501,7 @@ function ValveGroupModal({ group, valveNodes, onClose, onSaved }: ValveGroupModa
                     key={memberKey(member)}
                     className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full bg-gray-100 text-gray-700 text-xs"
                   >
-                    {deviceDisplayName(member.zone_device_id, nodeMap)} · V
-                    {member.zone_valve + 1}
+                    {deviceDisplayName(member.zone_device_id, nodeMap)} · V{member.zone_valve + 1}
                     <button
                       type="button"
                       onClick={() => removeMember(member)}

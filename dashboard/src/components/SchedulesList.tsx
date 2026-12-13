@@ -8,7 +8,7 @@ interface SchedulesListProps {
   deletingIndex: number | null;
   onDelete: (index: number) => void;
   onAdd: () => void;
-  valveLabel?: (valve: number) => string;  // Friendly name for a valve index
+  valveLabel?: (valve: number) => string; // Friendly name for a valve index
 }
 
 function formatTime(hour: number, minute: number): string {
@@ -46,7 +46,7 @@ function getStatusStyle(status: IrrigationSchedule['status']) {
   }
   // confirmed or undefined — treat as confirmed
   return {
-    bg: 'bg-white',
+    bg: 'bg-surface-card',
     border: 'border-gray-200',
     icon: <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />,
     iconBg: 'bg-emerald-50',
@@ -73,7 +73,7 @@ export function SchedulesList({
   );
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
+    <div className="bg-surface-card rounded-xl border border-gray-200 shadow-sm">
       <div className="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
         <div>
           <h2 className="font-semibold text-gray-900">Schedules</h2>
