@@ -24,17 +24,23 @@ added. Instead, make the palette itself theme-aware:
   white). The 24 `bg-white` panels move to `bg-surface-card`.
 - New code needs no special care: use the normal classes, both themes work.
 
-## Increments (each shippable)
-1. **Infrastructure + neutrals + toggle** — CSS variables for `gray` and
+## Increments (each shippable) — all done 2026-12-13
+1. ✅ **Infrastructure + neutrals + toggle** (#229) — CSS variables for `gray` and
    `surface`, `bg-white` → `bg-surface-card`, theme toggle in header,
    `localStorage` persistence, inline script in `index.html` to avoid a
    flash of the wrong theme. Most of the UI becomes usable in dark.
-2. **Accent tints** — theme the 50–200 levels and 600–700 text levels of the
+2. ✅ **Accent tints** (#230) — theme the 50–200 levels and 600–700 text levels of the
    accent colours in use (red, green, emerald, amber, blue, yellow) so
    alerts and badges read well on dark.
-3. **Charts + inline hex** — `useTheme()` hook feeds Plotly grid/font/hover
-   colours; replace remaining inline hex with tokens.
+3. ✅ **Charts + inline hex** — `useChartTheme()` feeds Plotly grid, font
+   and hover-box colours (live on theme change). Remaining inline hex values
+   (status dots, sparklines, series palette) are mid-tones that work on both
+   backgrounds; only the dark-brown series colour was swapped.
 
 ## Out of scope
 - Per-user theme stored on the hub (browser `localStorage` is enough).
 - iOS app.
+
+## Notes
+- Light-mode `text-gray-400` metadata text is 2.5:1 (pre-existing design);
+  dark mode passes 4.5:1 everywhere scanned.
