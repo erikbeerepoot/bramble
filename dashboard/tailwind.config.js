@@ -1,12 +1,24 @@
+/**
+ * Theme-aware colours are CSS variables (see src/index.css), so existing
+ * classes like `text-gray-700` switch automatically when `<html>` has the
+ * `dark` class. Values are space-separated RGB so opacity modifiers work.
+ */
+const themed = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+const grayScale = Object.fromEntries(
+  [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((shade) => [
+    shade,
+    themed(`gray-${shade}`),
+  ])
+);
+
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  darkMode: 'class',
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
+        gray: grayScale,
         bramble: {
           50: '#f0fdf4',
           100: '#dcfce7',
@@ -32,12 +44,12 @@ export default {
           degraded: '#f97316',
         },
         surface: {
-          DEFAULT: '#f8f8f9',
-          card: '#ffffff',
-          muted: '#f3f4f6',
+          DEFAULT: themed('surface'),
+          card: themed('surface-card'),
+          muted: themed('surface-muted'),
         },
-      }
+      },
     },
   },
   plugins: [],
-}
+};

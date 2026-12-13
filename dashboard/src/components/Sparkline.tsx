@@ -195,7 +195,7 @@ function InlineSparkline({
       </svg>
       {interactive && hover && hoverReading && hoverValue !== null && (
         <div
-          className="pointer-events-none absolute top-0 z-10 bg-white/95 border border-gray-200 shadow-sm rounded px-2 py-1 text-xs whitespace-nowrap"
+          className="pointer-events-none absolute top-0 z-10 bg-surface-card/95 border border-gray-200 shadow-sm rounded px-2 py-1 text-xs whitespace-nowrap"
           style={
             tooltipAlignRight
               ? { right: `${100 - tooltipLeftPct}%`, marginRight: 6 }
