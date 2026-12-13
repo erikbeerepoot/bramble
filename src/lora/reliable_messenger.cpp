@@ -525,8 +525,9 @@ bool ReliableMessenger::processIncomingMessage(const uint8_t *buffer, size_t len
                          reg_hex, reg_payload->node_type, reg_payload->capabilities,
                          reg_payload->device_name);
 
-            // TODO: Handle registration request - this should be handled by hub logic
-            // For now, just acknowledge that we received it
+            // Address assignment is the hub's job: HubMode::handleRegistration
+            // registers the device and sends the REG_RESPONSE. Here we only ACK
+            // the request, which is all a non-hub node can do with it.
             return true;
         }
     }

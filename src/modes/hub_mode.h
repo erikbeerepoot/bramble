@@ -71,6 +71,19 @@ public:
      */
     void handleHeartbeat(uint16_t source_addr, const HeartbeatPayload *payload, int16_t rssi);
 
+    /**
+     * @brief Assign an address to a registering node and answer it
+     *
+     * Nodes boot at ADDRESS_UNREGISTERED and ask for an address; without a
+     * reply they stay unregistered and invisible to the hub forever.
+     *
+     * @param source_addr Address the request came from (usually unregistered)
+     * @param payload Registration payload
+     * @param payload_length Payload bytes received, to length-guard valve_count
+     */
+    void handleRegistration(uint16_t source_addr, const RegistrationPayload *payload,
+                            size_t payload_length, uint32_t current_time);
+
 protected:
     void onStart() override;
     void onLoop() override;
