@@ -367,7 +367,7 @@ function IrrigationControl({
           )}
           {isRunning && (
             <span
-              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-600 text-white"
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-700 text-white"
               title="This valve is open right now."
             >
               <span className="relative flex h-1.5 w-1.5">
@@ -388,7 +388,7 @@ function IrrigationControl({
                 onClick={() => setSelectedDuration((prev) => ({ ...prev, [valve]: m * 60 }))}
                 className={`flex-shrink-0 px-4 h-10 rounded-full text-sm font-medium transition-colors ${
                   m === minutes
-                    ? 'bg-green-600 text-white'
+                    ? 'bg-green-700 text-white'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200 active:bg-gray-300'
                 }`}
               >
@@ -403,7 +403,7 @@ function IrrigationControl({
           <motion.button
             onClick={() => handleRun(valve)}
             disabled={isBusy}
-            className="relative flex-1 h-11 rounded-xl font-medium bg-green-600 text-white hover:bg-green-700 active:bg-green-800 transition-colors disabled:cursor-not-allowed disabled:opacity-90"
+            className="relative flex-1 h-11 rounded-xl font-medium bg-green-700 text-white hover:bg-green-800 active:bg-green-900 transition-colors disabled:cursor-not-allowed disabled:opacity-90"
             animate={{ scale: valveState.state === 'queued' ? [1, 1.03, 1] : 1 }}
             transition={{ duration: 0.3 }}
           >
@@ -610,7 +610,7 @@ function IrrigationControl({
                 <button
                   onClick={handleAddSchedule}
                   disabled={savingSchedule || formDays === 0}
-                  className="w-full py-4 bg-green-600 text-white font-semibold rounded-xl active:bg-green-700 disabled:opacity-50 transition-colors"
+                  className="w-full py-4 bg-green-700 text-white font-semibold rounded-xl active:bg-green-800 disabled:opacity-50 transition-colors"
                 >
                   {savingSchedule ? 'Saving...' : 'Save Schedule'}
                 </button>

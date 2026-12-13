@@ -11,12 +11,29 @@ const grayScale = Object.fromEntries(
   ])
 );
 
+/**
+ * Accent shades themed per utility: tints used as backgrounds and borders
+ * darken in dark mode, text shades lighten. Solid button colours
+ * (e.g. bg-red-600) are deliberately left alone.
+ */
+const ACCENTS = ['red', 'amber', 'emerald', 'green', 'blue', 'yellow'];
+const themedShades = (utility, colors, shades) =>
+  Object.fromEntries(
+    colors.map((color) => [
+      color,
+      Object.fromEntries(shades.map((shade) => [shade, themed(`${utility}-${color}-${shade}`)])),
+    ])
+  );
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      backgroundColor: themedShades('bg', ACCENTS, [50, 100, 200]),
+      borderColor: themedShades('border', ACCENTS, [200, 300]),
+      textColor: themedShades('text', [...ACCENTS, 'bramble'], [600, 700, 800]),
       colors: {
         gray: grayScale,
         bramble: {

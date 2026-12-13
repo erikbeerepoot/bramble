@@ -125,7 +125,7 @@ function VisualizePage() {
               onClick={() => setMetric('temperature')}
               className={`px-3 py-1 text-sm rounded-md transition-colors ${
                 metric === 'temperature'
-                  ? 'bg-bramble-600 text-white'
+                  ? 'bg-bramble-700 text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
@@ -135,7 +135,7 @@ function VisualizePage() {
               onClick={() => setMetric('humidity')}
               className={`px-3 py-1 text-sm rounded-md transition-colors ${
                 metric === 'humidity'
-                  ? 'bg-bramble-600 text-white'
+                  ? 'bg-bramble-700 text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
