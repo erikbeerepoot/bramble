@@ -46,6 +46,7 @@ void DuckDoorMode::onStart()
     applyConfiguration();
 
     door_.begin(readInputs());
+    logLimits("boot");
     logger.info("Door at boot: %s (%s)", DoorController::stateName(door_.state()),
                 DoorController::faultReasonName(door_.faultReason()));
 
@@ -92,8 +93,15 @@ void DuckDoorMode::onLoop()
 DoorController::Inputs DuckDoorMode::readInputs()
 {
     uint32_t now_ms = to_ms_since_boot(get_absolute_time());
-    limit_open_.update(now_ms);
-    limit_closed_.update(now_ms);
+    bool open_changed = limit_open_.update(now_ms);
+    bool closed_changed = limit_closed_.update(now_ms);
+
+    // Door state is only logged when it changes, which hides a limit edge that
+    // leaves the state alone — pressing the limit the door already rests on,
+    // or either limit re-asserting mid-travel. Log the edges themselves.
+    if (open_changed || closed_changed) {
+        logLimits("edge");
+    }
 
     DoorController::Inputs inputs;
     inputs.open_limit_active = limit_open_.isActive();
@@ -104,6 +112,18 @@ DoorController::Inputs DuckDoorMode::readInputs()
         inputs.current_milliamps = motor_.readCurrentMilliamps();
     }
     return inputs;
+}
+
+void DuckDoorMode::logLimits(const char *reason)
+{
+    // level is the raw debounced pin: with NC limits it reads low at rest and
+    // high at the limit, so a disconnected input looks permanently AT_LIMIT
+    logger.info("Limits (%s): open=%s(%s) closed=%s(%s) motor=%s", reason,
+                limit_open_.isActive() ? "AT_LIMIT" : "clear",
+                limit_open_.isHigh() ? "high" : "low",
+                limit_closed_.isActive() ? "AT_LIMIT" : "clear",
+                limit_closed_.isHigh() ? "high" : "low",
+                DcMotorDriver::driveName(motor_.drive()));
 }
 
 void DuckDoorMode::applyMotorCommand(DoorController::MotorCommand command)
