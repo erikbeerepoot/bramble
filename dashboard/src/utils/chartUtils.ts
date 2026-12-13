@@ -58,7 +58,7 @@ export const COMPARISON_COLORS = [
   '#ea580c', // orange
   '#0891b2', // cyan
   '#be185d', // pink
-  '#854d0e', // amber
+  '#d97706', // amber (600: visible on light and dark backgrounds)
   '#4f46e5', // indigo
   '#059669', // emerald
 ];

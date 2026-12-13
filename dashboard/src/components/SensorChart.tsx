@@ -1,6 +1,8 @@
 import Plot from 'react-plotly.js';
 import type { SensorReading } from '../types';
 import { GAP_THRESHOLD_SECONDS, splitIntoSegments } from '../utils/chartUtils';
+import { useChartTheme } from '../utils/chartTheme';
+import type { ChartTheme } from '../utils/chartTheme';
 
 interface SensorChartProps {
   readings: SensorReading[];
@@ -22,6 +24,7 @@ function SensorChart({
   endTime,
 }: SensorChartProps) {
   // Sort readings by timestamp (oldest first for proper line chart)
+  const chartTheme: ChartTheme = useChartTheme();
   const sortedReadings = [...readings].sort((a, b) => a.timestamp - b.timestamp);
 
   // Split into segments at large gaps so fills don't span across gaps
@@ -73,7 +76,7 @@ function SensorChart({
           xaxis: {
             type: 'date',
             tickformat: '%H:%M\n%b %d',
-            gridcolor: '#f3f4f6',
+            gridcolor: chartTheme.gridColor,
             range:
               startTime && endTime
                 ? [new Date(startTime * 1000), new Date(endTime * 1000)]
@@ -81,10 +84,16 @@ function SensorChart({
           },
           yaxis: {
             title: { text: yAxisLabel },
-            gridcolor: '#f3f4f6',
+            gridcolor: chartTheme.gridColor,
             range: validValues.length > 0 ? [yMin, yMax] : undefined,
           },
           paper_bgcolor: 'transparent',
+          font: { color: chartTheme.textColor },
+          hoverlabel: {
+            bgcolor: chartTheme.hoverBackground,
+            bordercolor: chartTheme.hoverBorder,
+            font: { color: chartTheme.hoverTextColor },
+          },
           plot_bgcolor: 'transparent',
           hovermode: 'x unified',
           showlegend: false,

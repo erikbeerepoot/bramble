@@ -70,6 +70,9 @@ cd api && uv sync && uv run app.py
 ### Dashboard (`dashboard/`)
 
 React SPA for viewing sensor data, managing nodes, and organizing zones.
+Supports light and dark themes (header toggle: System / Light / Dark). Theme
+colours are CSS variables in `src/index.css`, so standard Tailwind classes
+like `text-gray-700` or `bg-red-50` work in both themes without `dark:` variants.
 
 ```bash
 cd dashboard && npm install && npm run dev

@@ -1,6 +1,8 @@
 import Plot from 'react-plotly.js';
 import type { SensorReading } from '../types';
 import { GAP_THRESHOLD_SECONDS, splitIntoSegments } from '../utils/chartUtils';
+import { useChartTheme } from '../utils/chartTheme';
+import type { ChartTheme } from '../utils/chartTheme';
 
 interface TraceInput {
   deviceId: string;
@@ -25,6 +27,7 @@ function ComparisonChart({
   endTime,
 }: ComparisonChartProps) {
   // Build Plotly traces: each input trace may produce multiple segments
+  const chartTheme: ChartTheme = useChartTheme();
   const plotlyTraces = traces.flatMap((trace) => {
     const sorted = [...trace.readings].sort((a, b) => a.timestamp - b.timestamp);
     const segments = splitIntoSegments(sorted, dataKey, GAP_THRESHOLD_SECONDS);
@@ -62,7 +65,7 @@ function ComparisonChart({
         xaxis: {
           type: 'date',
           tickformat: '%H:%M\n%b %d',
-          gridcolor: '#f3f4f6',
+          gridcolor: chartTheme.gridColor,
           range:
             startTime && endTime
               ? [new Date(startTime * 1000), new Date(endTime * 1000)]
@@ -70,10 +73,16 @@ function ComparisonChart({
         },
         yaxis: {
           title: { text: yAxisLabel },
-          gridcolor: '#f3f4f6',
+          gridcolor: chartTheme.gridColor,
           range: allValues.length > 0 ? [yMin, yMax] : undefined,
         },
         paper_bgcolor: 'transparent',
+        font: { color: chartTheme.textColor },
+        hoverlabel: {
+          bgcolor: chartTheme.hoverBackground,
+          bordercolor: chartTheme.hoverBorder,
+          font: { color: chartTheme.hoverTextColor },
+        },
         plot_bgcolor: 'transparent',
         hovermode: 'x unified',
         showlegend: true,
