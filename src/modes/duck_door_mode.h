@@ -33,6 +33,8 @@ protected:
 
 private:
     DoorController::Inputs readInputs();
+    /** @brief Log both limit inputs; door state alone hides limit edges */
+    void logLimits(const char *reason);
     void applyMotorCommand(DoorController::MotorCommand command);
     void applyConfiguration();
     void applySetting(uint8_t setting, uint16_t value);
