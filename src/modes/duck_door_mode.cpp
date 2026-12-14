@@ -21,11 +21,18 @@ constexpr uint16_t HUB_ADDRESS = ADDRESS_HUB;
 constexpr uint32_t HEARTBEAT_INTERVAL_MS = 15000;
 // Supply voltage is only ever sampled when an event is sent, so a door that
 // sits still all night reports nothing to chart. Sample on a slow cadence of
-// its own — 288 samples a day is plenty of resolution for a battery curve.
-constexpr uint32_t TELEMETRY_INTERVAL_MS = 5 * 60 * 1000;
+// its own — ~280 samples a day is plenty of resolution for a battery curve.
+//
+// Deliberately NOT a multiple of HEARTBEAT_INTERVAL_MS. At an exact multiple
+// every firing lands in the same task_manager_ pass as a heartbeat and goes out
+// back-to-back with it, so the node is still transmitting when the hub starts
+// its heartbeat response — half-duplex, and the hub never hears the event. A
+// BEST_EFFORT event gets one attempt, so that collision drops every sample.
+constexpr uint32_t TELEMETRY_INTERVAL_MS = 5 * 60 * 1000 + 7000;
 // Duck house temperature. The sensor is optional — a door node without one on
-// J8 simply reports nothing, so the same firmware runs on every door node.
-constexpr uint32_t SENSOR_INTERVAL_MS = 5 * 60 * 1000;
+// the I2C header simply reports nothing, so the same firmware runs on every
+// door node. Offset from both other cadences for the same reason.
+constexpr uint32_t SENSOR_INTERVAL_MS = 5 * 60 * 1000 - 7000;
 constexpr uint32_t PMU_CTS_KEEPALIVE_INTERVAL_MS = 10000;
 constexpr uint8_t BATTERY_LEVEL_EXTERNAL = 255;
 
