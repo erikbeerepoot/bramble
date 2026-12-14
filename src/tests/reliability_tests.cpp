@@ -5,6 +5,17 @@
 #include "pico/stdlib.h"
 
 #include "lora/message.h"
+#include "lora/retry_policy.h"
+
+// This harness reimplements the retry loop against the mock radio. It used to
+// read RETRY_BASE_DELAY_MS/MAX_RETRIES, which no longer exist — RetryPolicy now
+// supplies them per criticality — so take them from the policy itself and keep
+// tracking production behaviour rather than hardcoding the old numbers.
+namespace {
+const RetryPolicy::RetryConfig RELIABLE_RETRY = RetryPolicy::getConfig(RELIABLE);
+const uint32_t RETRY_BASE_DELAY_MS = RELIABLE_RETRY.base_delay_ms;
+const uint8_t MAX_RETRIES = RELIABLE_RETRY.max_attempts;
+}  // namespace
 
 // Test harness implementation
 ReliabilityTestHarness::ReliabilityTestHarness(uint16_t node_addr)
