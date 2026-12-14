@@ -90,8 +90,8 @@ bool testOlderPayloadKeepsFieldsAndDefaultsTheRest()
                                                              defaultsV2(), read, version);
     TEST_ASSERT(result == DecodeResult::Ok);
     TEST_ASSERT_EQUAL(1, version);
-    TEST_ASSERT_EQUAL(1, read.flag);          // preserved
-    TEST_ASSERT_EQUAL(1300, read.threshold);  // preserved
+    TEST_ASSERT_EQUAL(1, read.flag);            // preserved
+    TEST_ASSERT_EQUAL(1300, read.threshold);    // preserved
     TEST_ASSERT_EQUAL(4242, read.added_later);  // defaulted, not garbage
     return true;
 }
@@ -185,9 +185,8 @@ bool testShortBufferRejected()
     uint8_t page[FLASH_PAGE_SIZE] = {};
     PayloadV2 read = {};
     uint16_t version = 0;
-    DecodeResult result = ConfigurationBase::decodeVersioned(page, sizeof(ConfigHeader) - 1,
-                                                             TEST_MAGIC, defaultsV2(), read,
-                                                             version);
+    DecodeResult result = ConfigurationBase::decodeVersioned(
+        page, sizeof(ConfigHeader) - 1, TEST_MAGIC, defaultsV2(), read, version);
     TEST_ASSERT(result == DecodeResult::ShortBuffer);
     return true;
 }
@@ -195,7 +194,8 @@ bool testShortBufferRejected()
 
 const TestCase config_version_test_suite[] = {
     {"Round-trips a payload", testRoundTrip},
-    {"Older payload keeps fields, defaults the rest", testOlderPayloadKeepsFieldsAndDefaultsTheRest},
+    {"Older payload keeps fields, defaults the rest",
+     testOlderPayloadKeepsFieldsAndDefaultsTheRest},
     {"Newer payload truncates, not rejects", testNewerPayloadIsTruncatedNotRejected},
     {"Wrong magic rejected", testWrongMagicRejected},
     {"Corrupt payload rejected", testCorruptPayloadRejected},

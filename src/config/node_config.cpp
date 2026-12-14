@@ -136,4 +136,3 @@ NodeConfiguration NodeConfigManager::createDefaultConfiguration(uint64_t device_
 
     return config;
 }
-
