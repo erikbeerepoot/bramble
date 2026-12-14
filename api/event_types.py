@@ -40,6 +40,7 @@ class EventCode(IntEnum):
     EVENT_DOOR_STOPPED = 0x0204
     EVENT_DOOR_FAULT = 0x0205
     EVENT_DOOR_STATUS = 0x0206
+    EVENT_DOOR_TELEMETRY = 0x0207
 
 
 EVENT_CODE_NAMES: dict[int, str] = {
@@ -76,4 +77,5 @@ EVENT_CODE_NAMES: dict[int, str] = {
     0x0204: "Door Stopped",
     0x0205: "Door Fault",
     0x0206: "Door Status",
+    0x0207: "Door Telemetry",
 }

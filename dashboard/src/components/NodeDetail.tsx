@@ -187,9 +187,15 @@ function NodeDetail({ node, zones, onBack, onUpdate, onDelete, onZoneCreated }: 
   // Recent Activity shows the last two weeks by default, extended a window at a
   // time via "Load older". WAKE/SLEEP are the duty-cycle heartbeats (a pair every
   // ~225s) — excluded server-side so they don't eat the fetch limit and hide the
-  // meaningful valve/schedule activity we actually care about.
+  // meaningful valve/schedule activity we actually care about. Door telemetry
+  // (a power sample every 5 minutes) is hidden for the same reason — it is read
+  // back by the door's own charts, not by this feed.
   const ACTIVITY_WINDOW_SECONDS = 14 * 24 * 3600; // 2 weeks
-  const HIDDEN_EVENT_CODES = [EventType.WAKE, EventType.SLEEP_ENTER];
+  const HIDDEN_EVENT_CODES = [
+    EventType.WAKE,
+    EventType.SLEEP_ENTER,
+    EventCode.EVENT_DOOR_TELEMETRY,
+  ];
   const [hasMoreEvents, setHasMoreEvents] = useState(true);
   const [loadingMoreEvents, setLoadingMoreEvents] = useState(false);
 

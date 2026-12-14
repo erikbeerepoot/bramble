@@ -219,6 +219,7 @@ enum EventCode {
     EVENT_DOOR_STOPPED = 0x0204,
     EVENT_DOOR_FAULT = 0x0205,
     EVENT_DOOR_STATUS = 0x0206,  // Sent at boot, after config changes and when moved by hand
+    EVENT_DOOR_TELEMETRY = 0x0207,  // Periodic supply/current sample, for charting
 };
 
 /**

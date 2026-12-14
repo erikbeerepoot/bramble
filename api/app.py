@@ -2033,6 +2033,71 @@ def get_door_status(address: int):
         return jsonify({'error': str(e)}), 500
 
 
+@app.route('/api/nodes/<int:address>/door/history', methods=['GET'])
+def get_door_history(address: int):
+    """Supply voltage and motor current over time, for charting.
+
+    Every door event carries a freshly sampled supply voltage; the node also
+    sends EVENT_DOOR_TELEMETRY every few minutes so the voltage series has
+    samples between moves. Only move events carry a real motor current, flagged
+    with is_move so a chart can draw current as one point per travel.
+
+    Query parameters:
+        hours: Window to return, 1-336 (default 24)
+
+    Returns:
+        JSON {address, count, samples: [{timestamp, event_code, state,
+        fault_reason, supply_mv, peak_current_ma, travel_ms, is_move}]},
+        oldest first
+    """
+    from door import DOOR_EVENT_CODES, DOOR_MOVE_EVENT_CODES, decode_door_event
+
+    hours = request.args.get('hours', default=24, type=int)
+    if hours is None or hours < 1 or hours > 336:
+        return jsonify({'error': 'hours must be 1-336'}), 400
+
+    try:
+        db = get_database()
+        device_id = _device_id_for_address(db, address)
+        if device_id is None:
+            return jsonify({'error': f'Unknown node address {address}'}), 404
+
+        # No SQL time filter: node_events.timestamp is unix milliseconds today
+        # but older rows are still in seconds, so normalize first and window
+        # afterwards. The 1000-row cap is ~3.5 days at the 5-minute cadence.
+        events = db.query_events(
+            device_id=device_id, limit=1000, include_codes=sorted(DOOR_EVENT_CODES)
+        )
+
+        cutoff_ms = int(time.time() * 1000) - hours * 3600 * 1000
+        samples = []
+        for event in events:
+            decoded = decode_door_event(event['data_hex'])
+            if decoded is None:
+                continue
+            timestamp = event['timestamp']
+            timestamp_ms = timestamp if timestamp > 1_000_000_000_000 else timestamp * 1000
+            if timestamp_ms < cutoff_ms:
+                continue
+            samples.append({
+                'timestamp': timestamp_ms,
+                'event_code': event['event_code'],
+                'state': decoded['state'],
+                'fault_reason': decoded['fault_reason'],
+                'supply_mv': decoded['supply_mv'],
+                'peak_current_ma': decoded['peak_current_ma'],
+                'travel_ms': decoded['travel_ms'],
+                'is_move': event['event_code'] in DOOR_MOVE_EVENT_CODES,
+            })
+
+        samples.reverse()  # query_events returns newest first
+        return jsonify({'address': address, 'count': len(samples), 'samples': samples})
+
+    except Exception as e:
+        logger.error(f"Error reading door history for node {address}: {e}")
+        return jsonify({'error': str(e)}), 500
+
+
 @app.route('/api/nodes/<int:device_id>/events', methods=['GET'])
 def get_node_events(device_id: int):
     """Query events for a node.
