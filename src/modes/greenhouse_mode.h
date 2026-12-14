@@ -3,8 +3,8 @@
 #include <memory>
 
 #include "../config/curtain_config.h"
-#include "../hal/environment_sensor.h"
 #include "../hal/curtain_controller.h"
+#include "../hal/environment_sensor.h"
 #include "../hal/pmu_client.h"
 #include "../lora/batch_transmitter.h"
 #include "../storage/sensor_data_record.h"
