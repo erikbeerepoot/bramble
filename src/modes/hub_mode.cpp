@@ -906,25 +906,23 @@ void HubMode::handleRegistration(uint16_t source_addr, const RegistrationPayload
     bramble::format::uint64_to_hex(payload->device_id, device_hex, sizeof(device_hex));
 
     // valve_count is a trailing field; nodes on older firmware send 30 bytes
-    uint8_t valve_count =
-        payload_length >= sizeof(RegistrationPayload) ? payload->valve_count : 0;
+    uint8_t valve_count = payload_length >= sizeof(RegistrationPayload) ? payload->valve_count : 0;
 
     // device_name is not guaranteed to be terminated on the wire
     char device_name[sizeof(payload->device_name) + 1];
     memcpy(device_name, payload->device_name, sizeof(payload->device_name));
     device_name[sizeof(payload->device_name)] = '\0';
 
-    uint16_t assigned_address =
-        address_manager_->registerNode(payload->device_id, payload->node_type,
-                                       payload->capabilities, payload->firmware_ver, device_name,
-                                       valve_count);
+    uint16_t assigned_address = address_manager_->registerNode(
+        payload->device_id, payload->node_type, payload->capabilities, payload->firmware_ver,
+        device_name, valve_count);
 
     uint8_t status = REG_SUCCESS;
     if (assigned_address == ADDRESS_HUB) {  // registerNode returns 0x0000 on failure
         status = address_manager_->isAddressSpaceFull() ? REG_ERROR_FULL : REG_ERROR_INVALID;
         logger.error("Registration failed for device 0x%s (type=%u): %s", device_hex,
-                     payload->node_type, status == REG_ERROR_FULL ? "address space full"
-                                                                  : "invalid registration data");
+                     payload->node_type,
+                     status == REG_ERROR_FULL ? "address space full" : "invalid registration data");
     } else {
         // Survive a hub reboot: an address the node has persisted but the hub
         // has forgotten is worse than no address at all
