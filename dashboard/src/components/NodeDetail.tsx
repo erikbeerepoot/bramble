@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import type {
   Node,
+  NodeTypeValue,
   NodeEvent,
   NodeCommand,
   NodeStatistics,
@@ -19,6 +20,7 @@ import {
   getBatteryStatus,
   getHealthStatus,
   EventType,
+  REPORTS_READINGS,
 } from '../types';
 import {
   getNodeSensorData,
@@ -109,12 +111,7 @@ function NodeDetail({ node, zones, onBack, onUpdate, onDelete, onZoneCreated }: 
   const pendingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  // Door nodes take an optional CHT832X on their I2C header (duck house
-  // temperature), so they report readings like a sensor node when one is fitted.
-  const hasSensorData =
-    node.type === NodeType.SENSOR ||
-    node.type === NodeType.GREENHOUSE ||
-    node.type === NodeType.DUCK_DOOR;
+  const hasSensorData = REPORTS_READINGS.includes(node.type as NodeTypeValue);
 
   const fetchData = useCallback(async () => {
     if (!hasSensorData) {

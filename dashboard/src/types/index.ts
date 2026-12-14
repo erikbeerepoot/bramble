@@ -62,6 +62,20 @@ export const NodeType = {
 
 export type NodeTypeValue = (typeof NodeType)[keyof typeof NodeType];
 
+/**
+ * Node types that report temperature/humidity into sensor_readings.
+ *
+ * Door nodes take an optional CHT832X on their I2C header (duck house
+ * temperature), so they report readings like a sensor node when one is fitted.
+ * Listed once because several places hardcoded the same pair, and each had to
+ * be found separately when the door node started reporting.
+ */
+export const REPORTS_READINGS: NodeTypeValue[] = [
+  NodeType.SENSOR,
+  NodeType.GREENHOUSE,
+  NodeType.DUCK_DOOR,
+];
+
 export interface Node {
   device_id: string; // Primary identifier (string to preserve 64-bit precision)
   address: number; // LoRa address (for routing)
