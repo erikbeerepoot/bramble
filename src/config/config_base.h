@@ -141,8 +141,7 @@ public:
 
         // Start from defaults so fields beyond the stored length keep them
         out = defaults;
-        size_t copy_length =
-            header.length < sizeof(Payload) ? header.length : sizeof(Payload);
+        size_t copy_length = header.length < sizeof(Payload) ? header.length : sizeof(Payload);
         memcpy(&out, payload, copy_length);
         stored_version = header.version;
 

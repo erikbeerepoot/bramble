@@ -80,8 +80,8 @@ public:
         uint16_t stored_version = 0;
         uint8_t raw_page[FLASH_PAGE_SIZE] = {};
 
-        DecodeResult result = loadVersioned(CURTAIN_CONFIG_MAGIC, defaults, config, stored_version,
-                                            raw_page);
+        DecodeResult result =
+            loadVersioned(CURTAIN_CONFIG_MAGIC, defaults, config, stored_version, raw_page);
         if (result == DecodeResult::BadCrc) {
             logger_.warn("Curtain config CRC mismatch");
             return false;
