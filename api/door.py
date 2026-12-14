@@ -44,6 +44,18 @@ DOOR_EVENT_CODES = {
     int(EventCode.EVENT_DOOR_STOPPED),
     int(EventCode.EVENT_DOOR_FAULT),
     int(EventCode.EVENT_DOOR_STATUS),
+    int(EventCode.EVENT_DOOR_TELEMETRY),
+}
+
+# Events whose peak_current_ma and travel_ms describe a move that just finished.
+# Every door event carries a freshly sampled supply voltage, but only these
+# carry a meaningful motor current — the driver's current mirror reads zero
+# while coasting, so a periodic sample at rest is always 0.
+DOOR_MOVE_EVENT_CODES = {
+    int(EventCode.EVENT_DOOR_OPENED),
+    int(EventCode.EVENT_DOOR_CLOSED),
+    int(EventCode.EVENT_DOOR_STOPPED),
+    int(EventCode.EVENT_DOOR_FAULT),
 }
 
 # Which door command each event confirms. OPENED/CLOSED also confirm because

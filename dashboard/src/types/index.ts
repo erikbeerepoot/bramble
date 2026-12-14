@@ -302,6 +302,26 @@ export interface DoorStatus {
   timestamp: number; // unix milliseconds
 }
 
+// One decoded door event in the power history. Every event carries a freshly
+// sampled supply voltage; only is_move events carry a real motor current, since
+// the driver's current mirror reads zero while the motor coasts.
+export interface DoorPowerSample {
+  timestamp: number; // unix milliseconds
+  event_code: number;
+  state: DoorState;
+  fault_reason: DoorFaultReason;
+  supply_mv: number;
+  peak_current_ma: number;
+  travel_ms: number;
+  is_move: boolean;
+}
+
+export interface DoorHistory {
+  address: number;
+  count: number;
+  samples: DoorPowerSample[];
+}
+
 // Settings persisted on the node. Any subset may be sent.
 export interface DoorSettings {
   limit_polarity?: DoorLimitPolarity;

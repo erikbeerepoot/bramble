@@ -161,6 +161,59 @@ class TestDoorEndpoints:
         assert body['travel_ms'] == 9681
 
 
+class TestDoorHistoryEndpoint:
+    def test_history_empty_before_any_event(self, door_client):
+        resp = door_client.get(f'/api/nodes/{ADDRESS}/door/history')
+        assert resp.status_code == 200
+        assert resp.get_json()['samples'] == []
+
+    def test_history_returns_samples_oldest_first(self, door_client, temp_db):
+        now_ms = int(time.time()) * 1000
+        temp_db.insert_event(DEVICE_ID, now_ms - 600_000,
+                             int(EventCode.EVENT_DOOR_TELEMETRY),
+                             _door_event_hex(supply_mv=12400))
+        temp_db.insert_event(DEVICE_ID, now_ms - 300_000,
+                             int(EventCode.EVENT_DOOR_CLOSED),
+                             _door_event_hex(state=2, peak_ma=1100, supply_mv=11800))
+        temp_db.insert_event(DEVICE_ID, now_ms,
+                             int(EventCode.EVENT_DOOR_TELEMETRY),
+                             _door_event_hex(supply_mv=12350))
+
+        body = door_client.get(f'/api/nodes/{ADDRESS}/door/history').get_json()
+        assert [s['supply_mv'] for s in body['samples']] == [12400, 11800, 12350]
+        # Only the completed move carries a real motor current
+        assert [s['is_move'] for s in body['samples']] == [False, True, False]
+        assert body['count'] == 3
+
+    def test_history_windows_by_hours(self, door_client, temp_db):
+        now_ms = int(time.time()) * 1000
+        temp_db.insert_event(DEVICE_ID, now_ms - 10 * 3600 * 1000,
+                             int(EventCode.EVENT_DOOR_TELEMETRY),
+                             _door_event_hex(supply_mv=12000))
+        temp_db.insert_event(DEVICE_ID, now_ms, int(EventCode.EVENT_DOOR_TELEMETRY),
+                             _door_event_hex(supply_mv=12300))
+
+        body = door_client.get(f'/api/nodes/{ADDRESS}/door/history?hours=6').get_json()
+        assert [s['supply_mv'] for s in body['samples']] == [12300]
+
+    def test_history_tolerates_second_precision_rows(self, door_client, temp_db):
+        """Rows written before the millisecond rollout are still in seconds."""
+        now_s = int(time.time())
+        temp_db.insert_event(DEVICE_ID, now_s, int(EventCode.EVENT_DOOR_CLOSED),
+                             _door_event_hex(state=2, peak_ma=800))
+
+        body = door_client.get(f'/api/nodes/{ADDRESS}/door/history').get_json()
+        assert len(body['samples']) == 1
+        assert body['samples'][0]['timestamp'] == now_s * 1000
+
+    def test_history_rejects_bad_hours(self, door_client):
+        assert door_client.get(f'/api/nodes/{ADDRESS}/door/history?hours=0').status_code == 400
+        assert door_client.get(f'/api/nodes/{ADDRESS}/door/history?hours=400').status_code == 400
+
+    def test_history_404_for_unknown_address(self, door_client):
+        assert door_client.get('/api/nodes/99/door/history').status_code == 404
+
+
 class TestAddressLookup:
     """Address -> device_id resolution behind the door status and command endpoints."""
 

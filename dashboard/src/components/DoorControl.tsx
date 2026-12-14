@@ -10,9 +10,17 @@ import {
   Settings2,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { controlDoor, configureDoor, getDoorStatus } from '../api/client';
-import type { DoorAction, DoorFaultReason, DoorSettings, DoorState, DoorStatus } from '../types';
+import { controlDoor, configureDoor, getDoorStatus, getDoorHistory } from '../api/client';
+import type {
+  DoorAction,
+  DoorFaultReason,
+  DoorPowerSample,
+  DoorSettings,
+  DoorState,
+  DoorStatus,
+} from '../types';
 import { REFRESH_INTERVAL_MS } from '../config';
+import DoorPowerChart from './DoorPowerChart';
 
 type DoorActionState = 'idle' | 'sending' | 'queued' | 'error';
 
@@ -84,6 +92,14 @@ const EMPTY_SETTINGS_FORM: SettingsForm = {
   inrush_blanking_ms: '',
 };
 
+// The history endpoint reads at most 1000 events, which is ~3.5 days at the
+// node's 5-minute telemetry cadence.
+const HISTORY_WINDOWS = [
+  { hours: 6, label: '6h' },
+  { hours: 24, label: '24h' },
+  { hours: 72, label: '3d' },
+] as const;
+
 function formatTravel(milliseconds: number): string {
   if (milliseconds < 1000) return `${milliseconds} ms`;
   return `${(milliseconds / 1000).toFixed(1)} s`;
@@ -98,6 +114,8 @@ function DoorControl({ address, onCommandQueued }: DoorControlProps) {
   const [settingsForm, setSettingsForm] = useState<SettingsForm>(EMPTY_SETTINGS_FORM);
   const [savingSettings, setSavingSettings] = useState(false);
   const [settingsStatus, setSettingsStatus] = useState<string | null>(null);
+  const [historyHours, setHistoryHours] = useState(24);
+  const [history, setHistory] = useState<DoorPowerSample[]>([]);
 
   const fetchStatus = useCallback(async () => {
     try {
@@ -118,6 +136,24 @@ function DoorControl({ address, onCommandQueued }: DoorControlProps) {
     const timer = setInterval(fetchStatus, REFRESH_INTERVAL_MS);
     return () => clearInterval(timer);
   }, [fetchStatus]);
+
+  // The node only samples every few minutes, so the history refreshes on the
+  // same slow timer rather than chasing REFRESH_INTERVAL_MS.
+  const fetchHistory = useCallback(async () => {
+    try {
+      const doorHistory = await getDoorHistory(address, historyHours);
+      setHistory(doorHistory.samples);
+    } catch {
+      // A node with no door events yet simply has nothing to chart.
+      setHistory([]);
+    }
+  }, [address, historyHours]);
+
+  useEffect(() => {
+    fetchHistory();
+    const timer = setInterval(fetchHistory, 60000);
+    return () => clearInterval(timer);
+  }, [fetchHistory]);
 
   const dismissError = useCallback(() => {
     setButtonState({ state: 'idle' });
@@ -354,6 +390,33 @@ function DoorControl({ address, onCommandQueued }: DoorControlProps) {
           </dl>
         ) : (
           <p className="text-sm text-gray-500">{statusError ?? 'No door status reported yet'}</p>
+        )}
+      </div>
+
+      {/* Power history — supply voltage between moves, peak current per move */}
+      <div className="mt-4 pt-4 border-t border-gray-100">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-sm font-medium text-gray-700">Power</h3>
+          <div className="flex gap-1">
+            {HISTORY_WINDOWS.map((window) => (
+              <button
+                key={window.hours}
+                onClick={() => setHistoryHours(window.hours)}
+                className={`px-2 py-1 text-xs rounded transition-colors ${
+                  historyHours === window.hours
+                    ? 'bg-gray-900 text-white'
+                    : 'text-gray-600 hover:bg-gray-100'
+                }`}
+              >
+                {window.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {history.length > 0 ? (
+          <DoorPowerChart samples={history} />
+        ) : (
+          <p className="text-sm text-gray-500">No telemetry reported in this window</p>
         )}
       </div>
 

@@ -15,6 +15,7 @@ import type {
   NodeCommandsResponse,
   NodeCommandStatus,
   DoorAction,
+  DoorHistory,
   DoorSettings,
   DoorStatus,
   IrrigationSchedulesResponse,
@@ -482,6 +483,22 @@ export async function configureDoor(
 // Throws if the node has not reported a door event yet (the API answers 404).
 export async function getDoorStatus(address: number): Promise<DoorStatus> {
   return fetchApi<DoorStatus>(`/api/nodes/${address}/door`);
+}
+
+// Supply voltage and motor current over time. Timestamps are normalized to unix
+// milliseconds here: the hub stores event timestamps in milliseconds now, but
+// rows written before that rollout are still in seconds.
+export async function getDoorHistory(address: number, hours: number): Promise<DoorHistory> {
+  const history = await fetchApi<DoorHistory>(
+    `/api/nodes/${address}/door/history?hours=${hours}`
+  );
+  return {
+    ...history,
+    samples: history.samples.map((sample) => ({
+      ...sample,
+      timestamp: sample.timestamp < 1e12 ? sample.timestamp * 1000 : sample.timestamp,
+    })),
+  };
 }
 
 // Rachio zone → Bramble valve mappings

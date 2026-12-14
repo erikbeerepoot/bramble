@@ -25,6 +25,7 @@ import {
   Settings2,
   DoorOpen,
   DoorClosed,
+  Zap,
 } from 'lucide-react';
 import { format, isToday, isYesterday } from 'date-fns';
 import { useState } from 'react';
@@ -255,6 +256,12 @@ const EVENT_VISUALS: Record<number, EventVisual> = {
   },
   [EventCode.EVENT_DOOR_STATUS]: {
     icon: DoorClosed,
+    color: 'text-gray-600',
+    bgColor: 'bg-gray-50',
+  },
+  // Normally hidden from the feed, but styled in case a view does show it.
+  [EventCode.EVENT_DOOR_TELEMETRY]: {
+    icon: Zap,
     color: 'text-gray-600',
     bgColor: 'bg-gray-50',
   },

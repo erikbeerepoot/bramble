@@ -13,7 +13,9 @@
  *
  * Open/close/stop and settings arrive as ACTUATOR_DOOR commands, pulled from
  * the hub after each heartbeat. Every door state change is reported with an
- * EVENT_DOOR_* event carrying DoorEventData.
+ * EVENT_DOOR_* event carrying DoorEventData, and the same payload is sent
+ * periodically as EVENT_DOOR_TELEMETRY so supply voltage can be charted between
+ * moves.
  *
  * Always awake for now (bench bring-up); battery sleep comes later.
  */

@@ -18,6 +18,10 @@ constexpr uint16_t HUB_ADDRESS = ADDRESS_HUB;
 // Short so commands arrive quickly on the bench; the hub delivers queued
 // commands only in reply to a heartbeat.
 constexpr uint32_t HEARTBEAT_INTERVAL_MS = 15000;
+// Supply voltage is only ever sampled when an event is sent, so a door that
+// sits still all night reports nothing to chart. Sample on a slow cadence of
+// its own — 288 samples a day is plenty of resolution for a battery curve.
+constexpr uint32_t TELEMETRY_INTERVAL_MS = 5 * 60 * 1000;
 constexpr uint32_t PMU_CTS_KEEPALIVE_INTERVAL_MS = 10000;
 constexpr uint8_t BATTERY_LEVEL_EXTERNAL = 255;
 
@@ -64,6 +68,8 @@ void DuckDoorMode::onStart()
                                      device_id);
         },
         HEARTBEAT_INTERVAL_MS, "Heartbeat");
+    task_manager_.addTask([this](uint32_t) { sendDoorEvent(EVENT_DOOR_TELEMETRY); },
+                          TELEMETRY_INTERVAL_MS, "Door telemetry");
 
     sendDoorEvent(EVENT_DOOR_STATUS);
 }
@@ -306,9 +312,11 @@ void DuckDoorMode::sendDoorEvent(uint16_t event_code)
     data.limit_polarity = config_.limit_polarity;
     data.open_direction = config_.open_direction;
 
-    // RELIABLE: the hub acks events, and a lost CLOSED or FAULT matters
+    // RELIABLE: the hub acks events, and a lost CLOSED or FAULT matters. A lost
+    // telemetry sample only leaves a gap in a chart, so it does not get retries.
+    DeliveryCriticality criticality = event_code == EVENT_DOOR_TELEMETRY ? BEST_EFFORT : RELIABLE;
     messenger_.sendEvent(HUB_ADDRESS, event_code, reinterpret_cast<const uint8_t *>(&data),
-                         sizeof(data), RELIABLE);
+                         sizeof(data), criticality);
 }
 
 uint16_t DuckDoorMode::eventCodeForState(DoorController::State state)
