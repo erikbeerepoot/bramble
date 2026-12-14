@@ -372,7 +372,8 @@ void DuckDoorMode::readAndSendSensor()
     // One record per batch: the door node is always awake, so there is no
     // backlog to drain and nothing to buffer in flash.
     if (!transmitter_->transmit(&record, 1, [](bool success) {
-            if (!success) logger.warn("Duck house reading was not acknowledged");
+            if (!success)
+                logger.warn("Duck house reading was not acknowledged");
         })) {
         logger.error("Failed to send duck house reading");
     }

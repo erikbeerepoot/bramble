@@ -375,8 +375,9 @@ void SensorMode::readAndStoreSensorData(uint32_t current_time)
         return;
     }
 
-    logger.info("Sensor reading: %.2fC, %.2f%%RH (ts=%lu)", sample.temperature_centidegrees / 100.0f,
-                sample.humidity_centipercent / 100.0f, unix_timestamp);
+    logger.info("Sensor reading: %.2fC, %.2f%%RH (ts=%lu)",
+                sample.temperature_centidegrees / 100.0f, sample.humidity_centipercent / 100.0f,
+                unix_timestamp);
 
     // Store reading in memory (also used as direct transmit fallback when flash unavailable)
     current_reading_ = {.timestamp = unix_timestamp,
