@@ -105,10 +105,10 @@ void GreenhouseMode::onStart()
         logger.warn("PMU client not available - running without RTC backup");
     }
 
-    // Try to detect CHT832X temperature/humidity sensor on I2C
-    sensor_ =
-        std::make_unique<CHT832X>(Board::SENSOR_I2C_PORT, Board::PIN_I2C_SDA, Board::PIN_I2C_SCL);
-    if (sensor_->init()) {
+    // Try to detect the temperature/humidity sensor on I2C
+    sensor_ = std::make_unique<EnvironmentSensor>(Board::SENSOR_I2C_PORT, Board::PIN_I2C_SDA,
+                                                  Board::PIN_I2C_SCL);
+    if (sensor_->initialize()) {
         sensor_available_ = true;
         logger.info("CHT832X sensor detected — enabling temperature/humidity sensing");
 
@@ -386,8 +386,8 @@ void GreenhouseMode::readAndTransmitSensorData(uint32_t /* current_time */)
         return;
     }
 
-    CHT832X::Reading reading = sensor_->read();
-    if (!reading.valid) {
+    EnvironmentSensor::Sample sample = sensor_->read();
+    if (!sample.valid) {
         logger.error("Sensor read failed");
         return;
     }
@@ -398,15 +398,12 @@ void GreenhouseMode::readAndTransmitSensorData(uint32_t /* current_time */)
         return;
     }
 
-    int16_t temp_fixed = static_cast<int16_t>(reading.temperature * 100.0f);
-    uint16_t hum_fixed = static_cast<uint16_t>(reading.humidity * 100.0f);
-
-    logger.info("Sensor: %.2fC, %.1f%%RH (ts=%lu)", reading.temperature, reading.humidity,
-                unix_timestamp);
+    logger.info("Sensor: %.2fC, %.1f%%RH (ts=%lu)", sample.temperature_centidegrees / 100.0f,
+                sample.humidity_centipercent / 100.0f, unix_timestamp);
 
     current_reading_ = {.timestamp = unix_timestamp,
-                        .temperature = temp_fixed,
-                        .humidity = hum_fixed,
+                        .temperature = sample.temperature_centidegrees,
+                        .humidity = sample.humidity_centipercent,
                         .flags = 0,
                         .transmission_status = RECORD_NOT_TRANSMITTED,
                         .crc16 = 0};

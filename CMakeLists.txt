@@ -350,6 +350,7 @@ else()
             main.cpp
             src/modes/sensor_mode.cpp
             src/hal/cht832x.cpp
+            src/hal/environment_sensor.cpp
             src/util/sensor_pmu_manager.cpp
             ${COMMON_SOURCES}
         )
@@ -367,6 +368,7 @@ else()
             src/modes/greenhouse_mode.cpp
             src/hal/curtain_controller.cpp
             src/hal/cht832x.cpp
+            src/hal/environment_sensor.cpp
             src/util/greenhouse_state_machine.cpp
             ${COMMON_SOURCES}
         )
@@ -384,6 +386,8 @@ else()
             src/modes/duck_door_mode.cpp
             src/util/door_controller.cpp
             src/hal/analog_input.cpp
+            src/hal/cht832x.cpp
+            src/hal/environment_sensor.cpp
             src/hal/dc_motor_driver.cpp
             src/hal/limit_switch.cpp
             ${COMMON_SOURCES}

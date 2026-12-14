@@ -3,7 +3,7 @@
 #include <memory>
 
 #include "../config/curtain_config.h"
-#include "../hal/cht832x.h"
+#include "../hal/environment_sensor.h"
 #include "../hal/curtain_controller.h"
 #include "../hal/pmu_client.h"
 #include "../lora/batch_transmitter.h"
@@ -26,7 +26,7 @@ private:
     GreenhouseStateMachine greenhouse_state_;
 
     // Optional temperature/humidity sensor (auto-detected on I2C at startup)
-    std::unique_ptr<CHT832X> sensor_;
+    std::unique_ptr<EnvironmentSensor> sensor_;
     std::unique_ptr<BatchTransmitter> transmitter_;
     SensorDataRecord current_reading_ = {};
     bool sensor_available_ = false;

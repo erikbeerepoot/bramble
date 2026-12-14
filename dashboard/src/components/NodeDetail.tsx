@@ -109,7 +109,12 @@ function NodeDetail({ node, zones, onBack, onUpdate, onDelete, onZoneCreated }: 
   const pendingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  const hasSensorData = node.type === NodeType.SENSOR || node.type === NodeType.GREENHOUSE;
+  // Door nodes take an optional CHT832X on their I2C header (duck house
+  // temperature), so they report readings like a sensor node when one is fitted.
+  const hasSensorData =
+    node.type === NodeType.SENSOR ||
+    node.type === NodeType.GREENHOUSE ||
+    node.type === NodeType.DUCK_DOOR;
 
   const fetchData = useCallback(async () => {
     if (!hasSensorData) {

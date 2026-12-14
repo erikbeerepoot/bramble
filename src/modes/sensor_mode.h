@@ -3,7 +3,7 @@
 #include <functional>
 #include <memory>
 
-#include "../hal/cht832x.h"
+#include "../hal/environment_sensor.h"
 #include "../hal/external_flash.h"
 #include "../lora/batch_transmitter.h"
 #include "../lora/heartbeat_client.h"
@@ -30,7 +30,7 @@ protected:
     void onLoop() override;
 
 private:
-    std::unique_ptr<CHT832X> sensor_;
+    std::unique_ptr<EnvironmentSensor> sensor_;
     std::unique_ptr<ExternalFlash> external_flash_;
     std::unique_ptr<SensorFlashBuffer> flash_buffer_;
     std::unique_ptr<SensorPmuManager> pmu_manager_;
