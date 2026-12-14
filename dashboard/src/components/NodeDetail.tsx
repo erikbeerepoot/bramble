@@ -812,7 +812,11 @@ function NodeDetail({ node, zones, onBack, onUpdate, onDelete, onZoneCreated }: 
           )}
 
           {node.type === NodeType.DUCK_DOOR && (
-            <DoorControl address={node.address} onCommandQueued={handleDoorCommandQueued} />
+            <DoorControl
+              address={node.address}
+              onCommandQueued={handleDoorCommandQueued}
+              readings={readings}
+            />
           )}
 
           {node.type === NodeType.IRRIGATION && (
