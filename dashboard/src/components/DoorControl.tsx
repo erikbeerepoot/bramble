@@ -18,9 +18,11 @@ import type {
   DoorSettings,
   DoorState,
   DoorStatus,
+  SensorReading,
 } from '../types';
 import { REFRESH_INTERVAL_MS } from '../config';
 import DoorPowerChart from './DoorPowerChart';
+import Sparkline from './Sparkline';
 
 type DoorActionState = 'idle' | 'sending' | 'queued' | 'error';
 
@@ -33,6 +35,10 @@ interface ButtonState {
 interface DoorControlProps {
   address: number;
   onCommandQueued?: (action: DoorAction) => void;
+  // Duck house readings, when a sensor is fitted to the node's I2C header. The
+  // node page already fetches these, so the card borrows them rather than
+  // issuing a second request.
+  readings?: SensorReading[];
 }
 
 const STATE_LABELS: Record<DoorState, string> = {
@@ -100,12 +106,35 @@ const HISTORY_WINDOWS = [
   { hours: 72, label: '3d' },
 ] as const;
 
+// Match the colours the full temperature/humidity charts use further down the
+// node page, so the card and the chart read as the same series.
+const TEMPERATURE_COLOR = '#f97316';
+const HUMIDITY_COLOR = '#3b82f6';
+
+const CLIMATE_WINDOW_SECONDS = 24 * 3600;
+
+/** Readings from the last day — the node page's range may hold a fortnight */
+function recentReadings(readings: SensorReading[]): SensorReading[] {
+  const cutoff = Date.now() / 1000 - CLIMATE_WINDOW_SECONDS;
+  return readings.filter((reading) => reading.timestamp >= cutoff);
+}
+
+function latestValue(
+  readings: SensorReading[],
+  key: 'temperature_celsius' | 'humidity_percent'
+): number | null {
+  if (readings.length === 0) return null;
+  const newest = readings.reduce((a, b) => (a.timestamp > b.timestamp ? a : b));
+  const value = newest[key];
+  return value === null || value === undefined ? null : value;
+}
+
 function formatTravel(milliseconds: number): string {
   if (milliseconds < 1000) return `${milliseconds} ms`;
   return `${(milliseconds / 1000).toFixed(1)} s`;
 }
 
-function DoorControl({ address, onCommandQueued }: DoorControlProps) {
+function DoorControl({ address, onCommandQueued, readings }: DoorControlProps) {
   const [buttonState, setButtonState] = useState<ButtonState>({ state: 'idle' });
   const [status, setStatus] = useState<DoorStatus | null>(null);
   const [statusError, setStatusError] = useState<string | null>(null);
@@ -116,6 +145,8 @@ function DoorControl({ address, onCommandQueued }: DoorControlProps) {
   const [settingsStatus, setSettingsStatus] = useState<string | null>(null);
   const [historyHours, setHistoryHours] = useState(24);
   const [history, setHistory] = useState<DoorPowerSample[]>([]);
+
+  const climateReadings = recentReadings(readings ?? []);
 
   const fetchStatus = useCallback(async () => {
     try {
@@ -392,6 +423,50 @@ function DoorControl({ address, onCommandQueued }: DoorControlProps) {
           <p className="text-sm text-gray-500">{statusError ?? 'No door status reported yet'}</p>
         )}
       </div>
+
+      {/* Duck house climate — only when a sensor is fitted to the node */}
+      {climateReadings.length > 1 && (
+        <div className="mt-4 pt-4 border-t border-gray-100 space-y-3">
+          {(
+            [
+              {
+                label: 'Temp',
+                dataKey: 'temperature_celsius' as const,
+                color: TEMPERATURE_COLOR,
+                unit: '°C',
+                digits: 1,
+              },
+              {
+                label: 'Humidity',
+                dataKey: 'humidity_percent' as const,
+                color: HUMIDITY_COLOR,
+                unit: '%',
+                digits: 0,
+              },
+            ] as const
+          ).map((metric) => {
+            const value = latestValue(climateReadings, metric.dataKey);
+            return (
+              <div key={metric.label} className="flex items-center gap-3 text-sm">
+                <span className="text-gray-500 w-20 shrink-0">{metric.label}</span>
+                <span className="text-gray-900 tabular-nums w-16 shrink-0">
+                  {value === null ? '—' : `${value.toFixed(metric.digits)}${metric.unit}`}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <Sparkline
+                    readings={climateReadings}
+                    dataKey={metric.dataKey}
+                    color={metric.color}
+                    height={28}
+                    interactive
+                    unit={metric.unit}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Power history — supply voltage between moves, peak current per move */}
       <div className="mt-4 pt-4 border-t border-gray-100">
