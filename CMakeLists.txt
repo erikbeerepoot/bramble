@@ -116,6 +116,8 @@ if(BUILD_TESTS)
         src/tests/test_framework.cpp
         src/tests/reliability_tests.cpp
         src/tests/door_controller_tests.cpp
+        src/tests/config_version_tests.cpp
+        src/config/config_base.cpp
         src/util/door_controller.cpp
         src/tests/mock_sx1276.cpp
         src/lora/message.cpp
@@ -127,7 +129,10 @@ if(BUILD_TESTS)
     # Common test settings
     pico_set_program_name(bramble_test "bramble_test")
     pico_set_program_version(bramble_test "${BRAMBLE_VERSION_STRING}")
-    pico_enable_stdio_uart(bramble_test 0)
+    # UART as well as USB: on the bench the node's own USB CDC is often not
+    # connected, and the debug probe's UART bridge is — without this the test
+    # results have nowhere to go.
+    pico_enable_stdio_uart(bramble_test 1)
     pico_enable_stdio_usb(bramble_test 1)
 
     # Test libraries

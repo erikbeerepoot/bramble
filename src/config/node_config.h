@@ -19,20 +19,40 @@
 // NOTE: node_type, capabilities, and variant_name are compile-time constants
 // available from getVariantInfo() in main.cpp, so they are not stored here.
 struct __attribute__((packed)) NodeConfiguration {
-    uint32_t magic;              // Magic number to validate data (0xBEEF1234)
-    uint16_t assigned_address;   // Assigned network address
-    uint64_t device_id;          // Device unique ID
-    uint32_t registration_time;  // DEPRECATED - kept for flash compatibility, always 0
-    uint32_t firmware_version;   // Firmware version at registration
-    uint32_t crc32;              // CRC32 of all above fields
-    uint8_t padding[230];        // Pad to 256 bytes (1 flash page)
+    uint16_t assigned_address;  // Assigned network address
+    uint64_t device_id;         // Device unique ID
+    uint32_t firmware_version;  // Firmware version at registration
+    // APPEND new fields here only — see the field rule in config_base.h.
+    // (v1's deprecated registration_time is gone: the migration maps fields
+    // explicitly, so dead fields no longer have to be kept to hold an offset.)
 };
 
-static_assert(sizeof(NodeConfiguration) == FLASH_PAGE_SIZE,
-              "NodeConfiguration must be exactly one flash page");
+static_assert(sizeof(ConfigHeader) + sizeof(NodeConfiguration) <= FLASH_PAGE_SIZE,
+              "NodeConfiguration must fit in one flash page behind its header");
 
-// Magic number for valid configuration
-constexpr uint32_t NODE_CONFIG_MAGIC = 0xBEEF1234;
+constexpr uint32_t NODE_CONFIG_MAGIC = 0xBEEF1235;
+constexpr uint16_t NODE_CONFIG_VERSION = 1;
+
+/**
+ * @brief Pre-versioning layout, kept only to migrate nodes already deployed
+ *
+ * This one matters most: it holds assigned_address, so failing to migrate it
+ * would drop every node off the network until it re-registered.
+ */
+struct __attribute__((packed)) NodeConfigurationV1 {
+    uint32_t magic;
+    uint16_t assigned_address;
+    uint64_t device_id;
+    uint32_t registration_time;  // Always 0; existed only to hold a byte offset
+    uint32_t firmware_version;
+    uint32_t crc32;
+    uint8_t padding[230];
+};
+
+static_assert(sizeof(NodeConfigurationV1) == FLASH_PAGE_SIZE,
+              "NodeConfigurationV1 must match what is already in flash");
+
+constexpr uint32_t NODE_CONFIG_MAGIC_V1 = 0xBEEF1234;
 
 /**
  * @brief High-level interface for node configuration persistence
@@ -81,25 +101,4 @@ public:
 
 private:
     Logger logger_;  // Module logger
-
-    /**
-     * @brief Verify configuration CRC
-     * @param config Configuration to verify
-     * @return true if CRC matches
-     */
-    bool verifyCRC(const NodeConfiguration &config);
-
-    /**
-     * @brief Attempt to save configuration to backup location
-     * @param config Configuration to save
-     * @return true if backup save successful
-     */
-    bool attemptBackupSave(const NodeConfiguration &config);
-
-    /**
-     * @brief Try to recover configuration from backup location
-     * @param config Output configuration
-     * @return true if recovery successful
-     */
-    bool attemptBackupRecovery(NodeConfiguration &config);
 };
