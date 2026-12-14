@@ -122,8 +122,7 @@ void DuckDoorMode::logLimits(const char *reason)
                 limit_open_.isActive() ? "AT_LIMIT" : "clear",
                 limit_open_.isHigh() ? "high" : "low",
                 limit_closed_.isActive() ? "AT_LIMIT" : "clear",
-                limit_closed_.isHigh() ? "high" : "low",
-                DcMotorDriver::driveName(motor_.drive()));
+                limit_closed_.isHigh() ? "high" : "low", DcMotorDriver::driveName(motor_.drive()));
 }
 
 void DuckDoorMode::applyMotorCommand(DoorController::MotorCommand command)
