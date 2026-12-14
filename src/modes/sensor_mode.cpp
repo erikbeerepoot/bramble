@@ -13,7 +13,7 @@
 #endif
 
 #include "../../main.h"
-#include "../hal/cht832x.h"
+#include "../hal/environment_sensor.h"
 #include "../hal/logger.h"
 #include "../led_patterns.h"
 #include "../lora/message.h"
@@ -64,9 +64,9 @@ void SensorMode::onStart()
         logger.error("Failed to initialize external flash!");
     }
 
-    // Create CHT832X sensor object (lazy init on first read)
-    sensor_ = std::make_unique<CHT832X>(i2c1, PIN_I2C_SDA, PIN_I2C_SCL);
-    logger.debug("CHT832X sensor created (lazy init on first read)");
+    // Create the sensor object (lazy init on first read)
+    sensor_ = std::make_unique<EnvironmentSensor>(i2c1, PIN_I2C_SDA, PIN_I2C_SCL);
+    logger.debug("Environment sensor created (lazy init on first read)");
 
     // Initial LED pattern: orange blink while initializing/awaiting time
     // Patterns are switched dynamically in onStateChange based on state:
@@ -357,12 +357,12 @@ void SensorMode::readAndStoreSensorData(uint32_t current_time)
         }
     }
 
-    CHT832X::Reading reading = sensor_->read();
+    EnvironmentSensor::Sample sample = sensor_->read();
 
     // Track sensor read validity for error reporting
-    last_sensor_read_valid_ = reading.valid;
+    last_sensor_read_valid_ = sample.valid;
 
-    if (!reading.valid) {
+    if (!sample.valid) {
         logger.error("Failed to read sensor");
         event_log_.record(EventType::SENSOR_READ_FAIL, 2, 0);
         return;
@@ -375,19 +375,13 @@ void SensorMode::readAndStoreSensorData(uint32_t current_time)
         return;
     }
 
-    logger.info("Sensor reading: %.2fC, %.2f%%RH (ts=%lu)", reading.temperature, reading.humidity,
-                unix_timestamp);
-
-    // Convert to fixed-point format
-    // Temperature: int16_t in 0.01C units (e.g., 2350 = 23.50C)
-    // Humidity: uint16_t in 0.01% units (e.g., 6500 = 65.00%)
-    int16_t temp_fixed = static_cast<int16_t>(reading.temperature * 100.0f);
-    uint16_t hum_fixed = static_cast<uint16_t>(reading.humidity * 100.0f);
+    logger.info("Sensor reading: %.2fC, %.2f%%RH (ts=%lu)", sample.temperature_centidegrees / 100.0f,
+                sample.humidity_centipercent / 100.0f, unix_timestamp);
 
     // Store reading in memory (also used as direct transmit fallback when flash unavailable)
     current_reading_ = {.timestamp = unix_timestamp,
-                        .temperature = temp_fixed,
-                        .humidity = hum_fixed,
+                        .temperature = sample.temperature_centidegrees,
+                        .humidity = sample.humidity_centipercent,
                         .flags = 0,
                         .transmission_status = RECORD_NOT_TRANSMITTED,
                         .crc16 = 0};
@@ -398,7 +392,8 @@ void SensorMode::readAndStoreSensorData(uint32_t current_time)
         if (!flash_buffer_->writeRecord(current_reading_)) {
             logger.error("Failed to write record to flash!");
         } else {
-            logger.debug("Stored sensor data to flash (temp=%d, hum=%d)", temp_fixed, hum_fixed);
+            logger.debug("Stored sensor data to flash (temp=%d, hum=%d)",
+                         sample.temperature_centidegrees, sample.humidity_centipercent);
         }
     }
 }
@@ -789,16 +784,11 @@ bool SensorMode::tryInitSensor()
         return false;
     }
 
-    logger.debug("Waiting for sensor power-on stabilization...");
-    sleep_ms(2);  // Datasheet specifies 1ms max power-up time
-
-    if (sensor_->init()) {
+    // EnvironmentSensor owns the settling delay and the bus probe
+    if (sensor_->initialize()) {
         // Report success to state machine (transitions to OPERATIONAL)
         event_log_.record(EventType::SENSOR_INIT_OK, 0, 0);
         sensor_state_.reportSensorInitSuccess();
-        logger.debug("CHT832X sensor initialized on I2C1 (SDA=%d, SCL=%d)", PIN_I2C_SDA,
-                     PIN_I2C_SCL);
-
         return true;
     }
 

@@ -10,6 +10,7 @@
 #include "../hal/logger.h"
 #include "../hal/rtc_compat.h"
 #include "../led_patterns.h"
+#include "../lora/batch_transmitter.h"
 #include "../lora/message.h"
 #include "../lora/reliable_messenger.h"
 #include "../util/time.h"
@@ -22,6 +23,9 @@ constexpr uint32_t HEARTBEAT_INTERVAL_MS = 15000;
 // sits still all night reports nothing to chart. Sample on a slow cadence of
 // its own — 288 samples a day is plenty of resolution for a battery curve.
 constexpr uint32_t TELEMETRY_INTERVAL_MS = 5 * 60 * 1000;
+// Duck house temperature. The sensor is optional — a door node without one on
+// J8 simply reports nothing, so the same firmware runs on every door node.
+constexpr uint32_t SENSOR_INTERVAL_MS = 5 * 60 * 1000;
 constexpr uint32_t PMU_CTS_KEEPALIVE_INTERVAL_MS = 10000;
 constexpr uint8_t BATTERY_LEVEL_EXTERNAL = 255;
 
@@ -64,12 +68,26 @@ void DuckDoorMode::onStart()
     messenger_.sendHeartbeat(HUB_ADDRESS, 0, BATTERY_LEVEL_EXTERNAL, 0, 0, 0, 0, device_id);
     task_manager_.addTask(
         [this, device_id](uint32_t time) {
-            messenger_.sendHeartbeat(HUB_ADDRESS, time / 1000, BATTERY_LEVEL_EXTERNAL, 0, 0, 0, 0,
-                                     device_id);
+            // active_sensors tells the hub this node reports readings, which is
+            // only true once the optional duck house sensor has been found
+            uint8_t active_sensors =
+                (sensor_ && sensor_->present()) ? (CAP_TEMPERATURE | CAP_HUMIDITY) : 0;
+            messenger_.sendHeartbeat(HUB_ADDRESS, time / 1000, BATTERY_LEVEL_EXTERNAL, 0,
+                                     active_sensors, 0, 0, device_id);
         },
         HEARTBEAT_INTERVAL_MS, "Heartbeat");
     task_manager_.addTask([this](uint32_t) { sendDoorEvent(EVENT_DOOR_TELEMETRY); },
                           TELEMETRY_INTERVAL_MS, "Door telemetry");
+
+    // Lazy init on the first read, like SensorMode: the sensor is an optional
+    // add-on, and probing a bus with nothing on it at boot just costs time.
+    sensor_ = std::make_unique<EnvironmentSensor>(Board::SENSOR_I2C_PORT, Board::PIN_I2C_SDA,
+                                                  Board::PIN_I2C_SCL);
+    transmitter_ = std::make_unique<BatchTransmitter>(
+        messenger_,
+        BatchTransmitter::Config{.max_batches_per_cycle = 20, .hub_address = HUB_ADDRESS});
+    task_manager_.addTask([this](uint32_t) { readAndSendSensor(); }, SENSOR_INTERVAL_MS,
+                          "Duck house sensor");
 
     sendDoorEvent(EVENT_DOOR_STATUS);
 }
@@ -316,6 +334,48 @@ void DuckDoorMode::sendDoorEvent(uint16_t event_code)
     DeliveryCriticality criticality = event_code == EVENT_DOOR_TELEMETRY ? BEST_EFFORT : RELIABLE;
     messenger_.sendEvent(HUB_ADDRESS, event_code, reinterpret_cast<const uint8_t *>(&data),
                          sizeof(data), criticality);
+}
+
+void DuckDoorMode::readAndSendSensor()
+{
+    // The hub stores readings against their timestamp, so a reading taken
+    // before the RTC syncs would land in 1970.
+    uint32_t unix_timestamp = getUnixTimestamp();
+    if (unix_timestamp == 0) {
+        logger.debug("Skipping sensor read: RTC not synced yet");
+        return;
+    }
+
+    // Debug, not error: most door nodes have nothing on the I2C header, and
+    // this retries every cycle in case one is plugged in later.
+    if (!sensor_->initialize()) {
+        logger.debug("No sensor on I2C (SDA=%d, SCL=%d)", sensor_->sdaPin(), sensor_->sclPin());
+        return;
+    }
+
+    EnvironmentSensor::Sample sample = sensor_->read();
+    if (!sample.valid) {
+        logger.error("Failed to read duck house sensor");
+        return;
+    }
+
+    logger.info("Duck house: %.2fC, %.2f%%RH (ts=%lu)", sample.temperature_centidegrees / 100.0f,
+                sample.humidity_centipercent / 100.0f, static_cast<unsigned long>(unix_timestamp));
+
+    SensorDataRecord record = {.timestamp = unix_timestamp,
+                               .temperature = sample.temperature_centidegrees,
+                               .humidity = sample.humidity_centipercent,
+                               .flags = 0,
+                               .transmission_status = RECORD_NOT_TRANSMITTED,
+                               .crc16 = 0};
+
+    // One record per batch: the door node is always awake, so there is no
+    // backlog to drain and nothing to buffer in flash.
+    if (!transmitter_->transmit(&record, 1, [](bool success) {
+            if (!success) logger.warn("Duck house reading was not acknowledged");
+        })) {
+        logger.error("Failed to send duck house reading");
+    }
 }
 
 uint16_t DuckDoorMode::eventCodeForState(DoorController::State state)

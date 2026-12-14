@@ -1,10 +1,14 @@
 #pragma once
 
+#include <memory>
+
 #include "../config/door_config.h"
 #include "../hal/analog_input.h"
 #include "../hal/dc_motor_driver.h"
+#include "../hal/environment_sensor.h"
 #include "../hal/limit_switch.h"
 #include "../hal/pmu_client.h"
+#include "../lora/batch_transmitter.h"
 #include "../util/door_controller.h"
 #include "application_mode.h"
 
@@ -41,6 +45,8 @@ private:
     void applyConfiguration();
     void applySetting(uint8_t setting, uint16_t value);
     void sendDoorEvent(uint16_t event_code);
+    /** @brief Read the optional duck house sensor and send it to the hub */
+    void readAndSendSensor();
     static uint16_t eventCodeForState(DoorController::State state);
     void initializePmu();
     void stopMotorForReset();
@@ -54,4 +60,7 @@ private:
     DoorConfigManager *config_manager_ = nullptr;
     PmuClient *pmu_client_ = nullptr;
     bool pmu_available_ = false;
+    // Optional duck house temperature/humidity sensor on the I2C header
+    std::unique_ptr<EnvironmentSensor> sensor_;
+    std::unique_ptr<BatchTransmitter> transmitter_;
 };
