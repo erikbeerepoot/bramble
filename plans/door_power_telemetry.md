@@ -59,12 +59,35 @@ continuous line sampled on every event.
 - `NodeDetail.tsx`: add `EVENT_DOOR_TELEMETRY` to `HIDDEN_EVENT_CODES` so the
   5-minute samples do not crowd out real activity in the feed.
 
+## Follow-on: duck house temperature
+
+The door node is already in the duck house, awake and powered, with a free I2C
+header — so it reports duck house temperature too, rather than adding a second
+node. `SensorMode` and `GreenhouseMode` already each had their own copy of the
+probe/read/convert sequence, so the shared part was extracted instead of copied
+a third time:
+
+- `src/hal/environment_sensor.{h,cpp}` — settling delay, bus probe, fixed-point
+  conversion, re-probe after a failed read. Optional everywhere: a node with
+  nothing on the header logs at debug and skips the reading.
+- `SensorMode`, `GreenhouseMode` and `DuckDoorMode` all read through it; each
+  keeps its own policy (flash buffer + state machine, 60s cadence, transmit one
+  record respectively).
+- `NodeDetail` fetches sensor data for DUCK_DOOR nodes so the existing
+  temperature/humidity charts apply.
+
 ## Status
 
 - [x] Firmware: telemetry event code + periodic task
 - [x] API: history endpoint
 - [x] Dashboard: chart component + wiring
-- [x] Build DUCK_DOOR variant (`build-duckdoor`), dashboard `npm run build`,
-      `api/tests/test_door.py` 27 passed
-- [ ] Flash the door node and confirm telemetry events land on the hub
-- [ ] Eyeball the charts against real data (not rendered yet — no local hub DB)
+- [x] Builds: DUCK_DOOR (v4), SENSOR (v4 + v3/SX1276), GREENHOUSE (v4);
+      dashboard `tsc` + `vite build`; `api/tests/test_door.py` 27 passed
+- [x] Door firmware flashed and verified (RP2350 rev 3); node boots, registers,
+      syncs RTC
+- [ ] Confirm telemetry events land on the hub — blocked: the hub went
+      unreachable (mDNS unresolvable, SSH refused) before the first 5-minute
+      sample was due
+- [ ] Wire a CHT832X to the door node's I2C header — the temperature path has
+      not run against real hardware
+- [ ] Eyeball the charts against real data
