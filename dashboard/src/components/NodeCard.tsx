@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Droplet, Home, Thermometer, DoorClosed } from 'lucide-react';
-import type { Node, Zone, SensorReading } from '../types';
-import { getOverallNodeHealth, NodeType } from '../types';
+import type { Node, Zone, SensorReading, NodeTypeValue } from '../types';
+import { getOverallNodeHealth, REPORTS_READINGS } from '../types';
 import { getNodeLatestReading, getNodeSensorData } from '../api/client';
 import Sparkline from './Sparkline';
 
@@ -39,7 +39,7 @@ function NodeCard({ node, zone, onClick }: NodeCardProps) {
   );
 
   useEffect(() => {
-    if (node.online && (node.type === NodeType.SENSOR || node.type === NodeType.GREENHOUSE)) {
+    if (node.online && REPORTS_READINGS.includes(node.type as NodeTypeValue)) {
       getNodeLatestReading(node.device_id).then(setReading);
 
       const now = Math.floor(Date.now() / 1000);
@@ -52,9 +52,7 @@ function NodeCard({ node, zone, onClick }: NodeCardProps) {
     }
   }, [node.device_id, node.online, node.type]);
 
-  const hasSparkline =
-    (node.type === NodeType.SENSOR || node.type === NodeType.GREENHOUSE) &&
-    sparklineData.length >= 2;
+  const hasSparkline = REPORTS_READINGS.includes(node.type as NodeTypeValue) && sparklineData.length >= 2;
 
   const getNodeIcon = (type: string) => {
     switch (type) {
