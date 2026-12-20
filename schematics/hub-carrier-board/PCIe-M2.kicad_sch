@@ -6,8 +6,8 @@
 	(paper "A4")
 	(title_block
 		(title "Hub Carrier Board")
-		(date "2026-03-31")
-		(rev "0.1")
+		(date "2026-12-20")
+		(rev "0.2")
 		(company "Erik E. Beereppoot")
 	)
 	(lib_symbols

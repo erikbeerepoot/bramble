@@ -6,8 +6,8 @@
 	(paper "A3")
 	(title_block
 		(title "Hub Carrier Board")
-		(date "2026-03-31")
-		(rev "0.1")
+		(date "2026-12-20")
+		(rev "0.2")
 		(company "Erik E. Beereppoot")
 	)
 	(lib_symbols
@@ -7150,13 +7150,23 @@
 	)
 	(wire
 		(pts
-			(xy 148.59 78.74) (xy 148.59 93.98)
+			(xy 148.59 78.74) (xy 148.59 86.36)
 		)
 		(stroke
 			(width 0)
 			(type solid)
 		)
 		(uuid "ac3f8946-8cc8-49b0-9086-1ef9ea335cb0")
+	)
+	(wire
+		(pts
+			(xy 148.59 86.36) (xy 148.59 93.98)
+		)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(uuid "4a4cf15e-e783-4dee-b4d5-aa441ab260a0")
 	)
 	(wire
 		(pts
@@ -11130,5 +11140,11 @@
 				)
 			)
 		)
+	)
+	(junction
+		(at 148.59 86.36)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "7d4bf08f-1b9f-442a-ae5c-f90278eacb04")
 	)
 )

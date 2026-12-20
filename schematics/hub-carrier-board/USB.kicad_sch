@@ -6,8 +6,8 @@
 	(paper "A5")
 	(title_block
 		(title "Hub Carrier Board")
-		(date "2026-03-31")
-		(rev "0.1")
+		(date "2026-12-20")
+		(rev "0.2")
 		(company "Erik E. Beereppoot")
 	)
 	(lib_symbols
@@ -1762,16 +1762,6 @@
 	)
 	(wire
 		(pts
-			(xy 78.74 95.25) (xy 78.74 97.79)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0e69cec7-063d-4789-952d-bd700887775a")
-	)
-	(wire
-		(pts
 			(xy 67.31 45.72) (xy 67.31 46.99)
 		)
 		(stroke
@@ -1912,16 +1902,6 @@
 	)
 	(wire
 		(pts
-			(xy 81.28 80.01) (xy 81.28 87.63)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8ae3affa-475a-4009-b8a5-7d1daefa3e8b")
-	)
-	(wire
-		(pts
 			(xy 124.46 72.39) (xy 137.16 72.39)
 		)
 		(stroke
@@ -1949,16 +1929,6 @@
 			(type default)
 		)
 		(uuid "ac2cacef-abf2-4e3c-b020-15167f33e9d1")
-	)
-	(wire
-		(pts
-			(xy 78.74 82.55) (xy 78.74 87.63)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bca5078e-440b-46be-9a0b-c45915820863")
 	)
 	(wire
 		(pts
@@ -1999,16 +1969,6 @@
 			(type default)
 		)
 		(uuid "cd83b6cd-225c-4394-811c-5b1a8f60b97f")
-	)
-	(wire
-		(pts
-			(xy 81.28 95.25) (xy 81.28 97.79)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d8daa070-73e7-4a94-aca4-ac96d961a705")
 	)
 	(wire
 		(pts
@@ -2302,73 +2262,6 @@
 			(project "CM5_CB"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/23331233-7b48-43e1-9e62-b93026b1cf98"
 					(reference "C701")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_name "GND_6")
-		(lib_id "power:GND")
-		(at 81.28 97.79 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "176c4582-aa18-433a-9859-548f69e7246d")
-		(property "Reference" "#PWR052"
-			(at 81.28 104.14 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 81.28 102.87 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 81.28 97.79 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 81.28 97.79 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 81.28 97.79 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "6b9f197d-438c-4d9b-b635-0f570b9d1d1f")
-		)
-		(instances
-			(project "hub-carrier-board"
-				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/23331233-7b48-43e1-9e62-b93026b1cf98"
-					(reference "#PWR052")
 					(unit 1)
 				)
 			)
@@ -2772,6 +2665,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C2843970"
+			(at 38.1 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "A8"
 			(uuid "be8d888f-af81-4412-9526-e35edefabe2d")
 		)
@@ -2827,142 +2729,6 @@
 			(project "hub-carrier-board"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/23331233-7b48-43e1-9e62-b93026b1cf98"
 					(reference "J5")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R_US")
-		(at 78.74 91.44 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "aa27aaeb-9b4c-4581-b314-831dd2133440")
-		(property "Reference" "R20"
-			(at 73.152 90.424 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "5.1K"
-			(at 73.152 92.71 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 79.756 91.694 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 78.74 91.44 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Resistor, US symbol"
-			(at 78.74 91.44 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "905148b2-aad8-4862-8b47-4f9d923c538a")
-		)
-		(pin "2"
-			(uuid "489691ab-e5c6-48ff-aa0b-c507ac769984")
-		)
-		(instances
-			(project "hub-carrier-board"
-				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/23331233-7b48-43e1-9e62-b93026b1cf98"
-					(reference "R20")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_name "GND_5")
-		(lib_id "power:GND")
-		(at 78.74 97.79 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "b5437ab4-bddd-4b87-8f19-9debe5bfbd07")
-		(property "Reference" "#PWR051"
-			(at 78.74 104.14 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 78.74 102.87 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 78.74 97.79 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 78.74 97.79 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 78.74 97.79 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "b21aee8e-89c9-4b32-bada-e206740980de")
-		)
-		(instances
-			(project "hub-carrier-board"
-				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/23331233-7b48-43e1-9e62-b93026b1cf98"
-					(reference "#PWR051")
 					(unit 1)
 				)
 			)
@@ -3034,75 +2800,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:R_US")
-		(at 81.28 91.44 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "cb5cac89-e7cf-4359-85cd-eba371c78f3d")
-		(property "Reference" "R21"
-			(at 83.566 90.424 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "5.1K"
-			(at 83.566 92.456 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 82.296 91.694 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 81.28 91.44 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Resistor, US symbol"
-			(at 81.28 91.44 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "07a78d90-43ef-45a8-9cbf-90e25a66f3b4")
-		)
-		(pin "2"
-			(uuid "f5f45369-9ce7-4d9a-b700-26c7401994c9")
-		)
-		(instances
-			(project "hub-carrier-board"
-				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/23331233-7b48-43e1-9e62-b93026b1cf98"
-					(reference "R21")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:+5V")
 		(at 82.55 30.48 0)
 		(unit 1)
@@ -3167,5 +2864,40 @@
 				)
 			)
 		)
+	)
+	(hierarchical_label "CC1"
+		(shape bidirectional)
+		(at 81.28 80.01 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "f8ba8ecb-20ea-484d-9291-eb9d7f2645c9")
+	)
+	(hierarchical_label "CC2"
+		(shape bidirectional)
+		(at 78.74 82.55 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "68db7450-efa8-484a-a04d-8dc52233a5ef")
+	)
+	(text "CC1/CC2 go straight to CM5 CC1/CC2 (J101 pins 94/96).\nNo 5.1k Rd on the carrier: the CM5 presents Rd itself\nand negotiates 5 V / 5 A over USB-PD.\nRef: RPi CM5IO schematic (CM5IO datasheet, App. A,\nFig. 3 J11 CC1/CC2 + Fig. 5 CM5 pins 94/96), and CM5\ndatasheet pins 94/96: \"wire to a USB-C connector to\nenable 5 A at 5 V negotiation\".\nJ5 = G-Switch GT-USB-7051A (LCSC C2843970), 5 A VBUS.\nR1 (2.2k VBUS discharge, root sheet) = CM5IO R9."
+		(exclude_from_sim no)
+		(at 110.49 50.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "948bd5bf-cc69-4490-be97-1079715bc0a4")
 	)
 )

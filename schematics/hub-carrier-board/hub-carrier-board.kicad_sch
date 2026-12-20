@@ -6,8 +6,8 @@
 	(paper "A4")
 	(title_block
 		(title "Hub Carrier Board")
-		(date "2026-03-31")
-		(rev "0.1")
+		(date "2026-12-20")
+		(rev "0.2")
 		(company "Erik E. Beereppoot")
 	)
 	(lib_symbols
@@ -3148,7 +3148,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "CP_Elec_6.3x7.7"
+		(property "Footprint" "Capacitor_SMD:CP_Elec_6.3x7.7"
 			(at 72.0852 46.99 0)
 			(effects
 				(font
@@ -3956,7 +3956,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 105.156 43.434 90)
 			(effects
 				(font
@@ -3975,6 +3975,15 @@
 			)
 		)
 		(property "Description" "Resistor, US symbol"
+			(at 104.14 43.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C4190"
 			(at 104.14 43.18 0)
 			(effects
 				(font
@@ -4083,7 +4092,7 @@
 				)
 			)
 		)
-		(property "Value" "PWR"
+		(property "Value" "5V_IN"
 			(at 30.48 35.56 0)
 			(effects
 				(font
@@ -4091,7 +4100,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"
+		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
 			(at 30.48 41.91 0)
 			(effects
 				(font
@@ -4110,6 +4119,24 @@
 			)
 		)
 		(property "Description" "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 30.48 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "KF128-5.08-2P-AA"
+			(at 30.48 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C474952"
 			(at 30.48 41.91 0)
 			(effects
 				(font
@@ -4872,7 +4899,7 @@
 	)
 	(sheet
 		(at 77.47 130.175)
-		(size 25.4 12.065)
+		(size 25.4 14.605)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -4898,7 +4925,7 @@
 			)
 		)
 		(property "Sheetfile" "USB.kicad_sch"
-			(at 77.47 142.8246 0)
+			(at 77.47 145.3646 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4910,6 +4937,26 @@
 		(pin "VBUS_EN" input
 			(at 102.87 134.62 0)
 			(uuid "1669aa0d-bb0c-4b20-afc7-68806433e4b2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "CC1" bidirectional
+			(at 102.87 139.7 0)
+			(uuid "301aa6c0-966a-4888-9ef6-8f23d17ffdd3")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "CC2" bidirectional
+			(at 102.87 142.24 0)
+			(uuid "83ac37b9-d5b1-4139-94f8-2d34d212fc27")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5617,6 +5664,191 @@
 				)
 			)
 		)
+	)
+	(wire
+		(pts
+			(xy 102.87 139.7) (xy 107.95 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a387bc7f-d750-4f9e-a35c-2e68c3803a8c")
+	)
+	(wire
+		(pts
+			(xy 102.87 142.24) (xy 107.95 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "32eb3050-f998-48ae-98cd-1fb7ba6c9335")
+	)
+	(label "CC1"
+		(at 107.95 139.7 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "52732637-ecd2-4b84-a91e-2c2a772edcc2")
+	)
+	(label "CC2"
+		(at 107.95 142.24 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3cf13a29-422d-4a53-94dc-483c667de57e")
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 71.12 39.37 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "1988479d-931f-4edf-a5af-e7fcc6286b59")
+		(property "Reference" "#FLG0102"
+			(at 71.12 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 191.77 45.7199 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 71.12 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 71.12 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 71.12 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "0d94b324-0f19-4fc9-9e86-fe9ac01f66e8")
+		)
+		(instances
+			(project "hub-carrier-board"
+				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
+					(reference "#FLG0102")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 40.64 41.91 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "1c567fc8-df36-43cd-9e77-ecd7e6215f17")
+		(property "Reference" "#FLG0103"
+			(at 40.64 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 191.77 45.7199 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 40.64 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 40.64 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 40.64 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "7f514be6-64f8-4ee1-a2b0-fa92357a36c0")
+		)
+		(instances
+			(project "hub-carrier-board"
+				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
+					(reference "#FLG0103")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(text "POWER INPUTS - no ORing, connect only ONE at a time:\n- J5 USB-C (USB sheet) = primary: 5 V / 5 A USB-PD PSU\n  (e.g. official RPi 27 W).\n- J2 5.08 mm screw terminal = secondary / bench, 5 V only.\nJ2 and J5 VBUS are hard-tied to +5V: powering both\nback-feeds one supply into the other."
+		(exclude_from_sim no)
+		(at 17.78 88.9 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b26260e0-655b-4dbe-88a2-a93ef0445ef5")
 	)
 	(sheet_instances
 		(path "/"
